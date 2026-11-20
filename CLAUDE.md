@@ -2,7 +2,9 @@
 
 Root git repo for a collection of Stellaris mods maintained by the user. **Each top-level subdirectory is a separate, independent mod** (own `descriptor.mod`, Steam Workshop item, version). Work on one mod at a time; confirm which one if it is not obvious from the request. Don't make cross-mod edits unless asked.
 
-Target game version: **Stellaris 4.5.2**. Many descriptors still say `supported_version` 4.2–4.5; bump only when asked.
+Target game version: **Stellaris 4.6.0**. Many descriptors still say `supported_version` 4.2–4.5; bump only when asked.
+
+Some mods maintain addition CLADE.md files covering their specific instructions, which should be taken as authoritative over this general guide in case of conflicts.  Sub-mod files are in this directory in the format (mod-dir)-CLAUDE.md.
 
 ## Role and hard limits
 
