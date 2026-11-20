@@ -1,7 +1,10 @@
 ccs_cyber_creed_construction_xenophobe = {
-    election_header = "GFX_faction_header_yellow"
     guiding_ethic = ethic_xenophobe
-    visual_ethic = "ccs_construction_xenophobe_visual"
+    swappable_data = {
+        default = {
+            visual_ethic = "ccs_construction_xenophobe_visual"
+        }
+    }
     use_guiding_ethic_as_pop_filter = no
     use_guiding_ethic_as_growth_factor = no
 
@@ -14,22 +17,14 @@ ccs_cyber_creed_construction_xenophobe = {
 
     resources = {
         category = pop_factions
-        inline_script = pop_faction_types/shared_unity_production
+        inline_script = pop_faction_types/resources/unity_trade
         produces = {
             consumer_goods = @faction_major_output
         }
-        produces = {
-            trigger = {
-                owner = {
-                    OR = {
-                        has_valid_civic = civic_crowdsourcing
-                        has_valid_civic = civic_corporate_crowdsourcing
-                    }
-                }
-            }
-            engineering_research = @faction_major_output
-            society_research = @faction_minor_output
-            mult = @crowdsourcing_multiplier
+        inline_script = {
+            script = pop_faction_types/resources/research
+            MAJOR_TECH = engineering
+            MINOR_TECH = society
         }
     }
 
@@ -57,7 +52,7 @@ ccs_cyber_creed_construction_xenophobe = {
         inline_script = pop_faction_types/can_join_faction/base_shackled
     }
 
-    inline_script = pop_faction_types/attraction/promote_suppress_tags
+    inline_script = pop_faction_types/attraction/ideological_tags
 
     pop_attraction_tag = {
         desc = POP_FACTION_ATTRACTION_XENO_NEG
@@ -75,8 +70,8 @@ ccs_cyber_creed_construction_xenophobe = {
     attraction = {
         base = 100
 
-        inline_script = pop_faction_types/attraction/promote_suppress_attraction
         inline_script = pop_faction_types/attraction/leader_attraction
+        inline_script = pop_faction_types/attraction/ideological_attraction
 
         modifier = {
             factor = 0.25
@@ -113,13 +108,13 @@ ccs_cyber_creed_construction_xenophobe = {
 
     # DEMAND: Faction Outraged (by a GalCom Resolution)
     inline_script = {
-        script = pop_faction_types/demand_faction_outraged
+        script = pop_faction_types/demands/outraged
         FLAG = galcom_resolution_passed_anti_supremacist
     }
 
     # DEMAND: Faction Pleased (by a GalCom Resolution)
     inline_script = {
-        script = pop_faction_types/demand_faction_pleased
+        script = pop_faction_types/demands/pleased
         FLAG = galcom_resolution_passed_pro_supremacist
     }
 
@@ -132,8 +127,7 @@ ccs_cyber_creed_construction_xenophobe = {
         unfulfilled_effect = -30
 
         potential = {
-            exists = owner
-            owner = { NOT = { has_valid_civic = civic_fanatic_purifiers } }
+            owner? = { NOT = { has_valid_civic = civic_fanatic_purifiers } }
         }
 
         trigger = {
@@ -159,8 +153,7 @@ ccs_cyber_creed_construction_xenophobe = {
         unfulfilled_effect = -10
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 any_owned_leader = {
                     is_councilor = yes
                     is_same_species = owner_species
@@ -229,8 +222,7 @@ ccs_cyber_creed_construction_xenophobe = {
         unfulfilled_effect = -60
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 NOT = { has_valid_civic = civic_fanatic_purifiers }
                 NOR = {
                     any_owned_leader = {
@@ -289,8 +281,7 @@ ccs_cyber_creed_construction_xenophobe = {
         unfulfilled_effect = -0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 has_modifier = proclaim_superiority
             }
         }
@@ -311,8 +302,7 @@ ccs_cyber_creed_construction_xenophobe = {
         fulfilled_effect = 0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 has_modifier = celebrate_diversity
             }
         }
@@ -333,8 +323,7 @@ ccs_cyber_creed_construction_xenophobe = {
         unfulfilled_effect = -10
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 NOT = { has_valid_civic = civic_fanatic_purifiers }
                 any_owned_species = {
                     NOT = { is_same_species = prev }
@@ -380,8 +369,7 @@ ccs_cyber_creed_construction_xenophobe = {
         fulfilled_effect = 0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 num_communications > 2
             }
         }
@@ -556,8 +544,14 @@ ccs_cyber_creed_construction_xenophobe = {
     inline_script = {
         script = "ccs/global_faction_demands"
         ETHIC = ethic_xenophobe
-        ETHIC_FANATIC = ethic_fanatic_xenophobe
         ETHIC_OPPOSED = ethic_xenophile
+    }
+
+    # Fanatic Faction demands
+    inline_script = pop_faction_types/demands/custodian
+
+    on_create = {
+        set_pop_faction_flag = cyber_creed_faction
     }
 
     on_destroy = {
@@ -566,101 +560,20 @@ ccs_cyber_creed_construction_xenophobe = {
             ETHIC = xenophobe
         }
         inline_script = {
-            script = pop_faction_types/effect/suppress_on_destroy
+            script = pop_faction_types/effect/suppress_on_destroy_all
             ETHIC = xenophobe
         }
     }
 
 
 
-    actions = {
-        embrace_faction = {
-            title = "EMBRACE_FACTION"
-            description = "EMBRACE_FACTION_DESC"
-
-            cost = {
-                unity = 5000
-            }
-
-            potential = {
-                exists = owner
-                owner = {
-                    OR = {
-                        is_subject = no
-                        NOT = { any_agreement = { agreement_preset = preset_dominion } }
-                    }
-                }
-            }
-
-            valid = {
-                custom_tooltip = {
-                    fail_text = EMBRACE_FACTION_COOLDOWN
-                    owner = {
-                        NOT = { has_modifier = embraced_faction_timer }
-                    }
-                }
-                support > 0.20
-                owner = {
-                    NOT = { has_ethic = "ethic_fanatic_xenophobe" }
-                }
-            }
-
-            effect = {
-                add_modifier = { modifier = embraced_faction days = 3600 }
-                owner = {
-                    set_country_flag = has_embraced_faction
-                    shift_ethic = ethic_xenophobe
-                    hidden_effect = {
-                        add_modifier = { modifier = embraced_faction_timer days = 3600 }
-                        every_pop_faction = {
-                            limit = { NOT = { is_same_value = root } }
-                            add_modifier = { modifier = embraced_another_faction days = 3600 }
-                        }
-                    }
-                }
-                hidden_effect = {
-                    save_event_target_as = TargetFaction
-                    owner = {
-                        every_relation = {
-                            limit = {
-                                is_ai = no
-                                is_country_type = default
-                                has_communications = prev
-                                has_intel_level = {
-                                    who = prev
-                                    category = government
-                                    level >= 1
-                                }
-                            }
-                            country_event = { id = factions.2000 }
-                        }
-                    }
-                }
-            }
-
-            ai_weight = {
-                base = 1
-                modifier = {
-                    factor = 0
-                    support < 0.50
-                    owner = {
-                        has_ethic = ethic_xenophobe
-                    }
-                }
-                modifier = {
-                    factor = 0
-                    owner = { has_valid_civic = civic_fanatic_purifiers }
-                }
-                modifier = {
-                    factor = 0
-                    owner = {
-                        count_pop_faction = {
-                            count < 4
-                        }
-                    }
-                }
-            }
-        }
+    # Actions
+    inline_script = {
+        script = pop_faction_types/actions/advocate_faction
+    }
+    inline_script = {
+        script = pop_faction_types/actions/embrace_faction
+        ETHIC = xenophobe
     }
     inline_script = {
         script = pop_faction_types/actions/promote_faction
@@ -670,61 +583,21 @@ ccs_cyber_creed_construction_xenophobe = {
         script = pop_faction_types/actions/suppress_faction
         ETHIC = xenophobe
     }
-    actions = {
-        # Faction Extortion Buttons
-        extort_faction = {
-            title = "EXTORT_FACTION"
-            description = "EXTORT_FACTION_DESC"
-
-            potential = {
-                exists = owner
-                owner = {
-                    is_oligarchic_authority = yes
-                    has_country_flag = cyber_collectivist
-                }
-                is_faction_extorted = no
-            }
-
-            effect = {
-                set_faction_extorted = yes
-                custom_tooltip = engineering_research_extortion_tt
-                custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-            }
-
-            ai_weight = {
-                base = 0
-            }
-        }
-        cancel_extort_faction = {
-            title = "CANCEL_EXTORT_FACTION"
-            description = "CANCEL_EXTORT_FACTION_DESC"
-
-            potential = {
-                exists = owner
-                owner = {
-                    is_oligarchic_authority = yes
-                    has_country_flag = cyber_collectivist
-                }
-                is_faction_extorted = yes
-            }
-
-            effect = {
-                set_faction_extorted = no
-            }
-
-            ai_weight = {
-                base = 0
-            }
-        }
+    inline_script = {
+        script = pop_faction_types/actions/extort_faction
+        RESOURCE = engineering_research
     }
 }
 
 
 
 ccs_cyber_creed_construction_xenophile = {
-    election_header = "GFX_faction_header_yellow"
     guiding_ethic = ethic_xenophile
-    visual_ethic = "ccs_construction_xenophile_visual"
+    swappable_data = {
+        default = {
+            visual_ethic = "ccs_construction_xenophile_visual"
+        }
+    }
     use_guiding_ethic_as_pop_filter = no
     use_guiding_ethic_as_growth_factor = no
 
@@ -737,22 +610,14 @@ ccs_cyber_creed_construction_xenophile = {
 
     resources = {
         category = pop_factions
-        inline_script = pop_faction_types/shared_unity_production
+        inline_script = pop_faction_types/resources/unity_trade
         produces = {
             consumer_goods = @faction_major_output
         }
-        produces = {
-            trigger = {
-                owner = {
-                    OR = {
-                        has_valid_civic = civic_crowdsourcing
-                        has_valid_civic = civic_corporate_crowdsourcing
-                    }
-                }
-            }
-            engineering_research = @faction_major_output
-            society_research = @faction_minor_output
-            mult = @crowdsourcing_multiplier
+        inline_script = {
+            script = pop_faction_types/resources/research
+            MAJOR_TECH = engineering
+            MINOR_TECH = society
         }
     }
 
@@ -780,7 +645,7 @@ ccs_cyber_creed_construction_xenophile = {
         inline_script = pop_faction_types/can_join_faction/base_shackled
     }
 
-    inline_script = pop_faction_types/attraction/promote_suppress_tags
+    inline_script = pop_faction_types/attraction/ideological_tags
     pop_attraction_tag = {
         desc = POP_ATTRACTION_EGALITARIAN_POS
         trigger = {
@@ -805,8 +670,8 @@ ccs_cyber_creed_construction_xenophile = {
     attraction = {
         base = 100
 
-        inline_script = pop_faction_types/attraction/promote_suppress_attraction
         inline_script = pop_faction_types/attraction/leader_attraction
+        inline_script = pop_faction_types/attraction/ideological_attraction
 
         modifier = {
             factor = 1.25
@@ -843,18 +708,18 @@ ccs_cyber_creed_construction_xenophile = {
 
     # DEMAND: Faction Outraged (by a GalCom Resolution)
     inline_script = {
-        script = pop_faction_types/demand_faction_outraged
+        script = pop_faction_types/demands/outraged
         FLAG = galcom_resolution_passed_anti_xenoist
     }
 
     # DEMAND: Faction Pleased (by a GalCom Resolution)
     inline_script = {
-        script = pop_faction_types/demand_faction_pleased
+        script = pop_faction_types/demands/pleased
         FLAG = galcom_resolution_passed_pro_xenoist
     }
 
 
-    demand = { # "XENOIST_NO_SLAVES"
+    demand = {
         title = "XENOIST_NO_SLAVES"
         unfulfilled_title = "XENOIST_SLAVES"
         desc = "XENOIST_NO_SLAVES_DESC"
@@ -863,8 +728,7 @@ ccs_cyber_creed_construction_xenophile = {
         fulfilled_effect = 0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 any_owned_species = {
                     NOR = {
                         is_same_species = prev
@@ -912,7 +776,7 @@ ccs_cyber_creed_construction_xenophile = {
         }
     }
 
-    demand = { # "XENOIST_MULTICULTURALISM"
+    demand = {
         title = "XENOIST_MULTICULTURALISM"
         unfulfilled_title = "XENOIST_NO_MULTICULTURALISM"
         desc = "XENOIST_MULTICULTURALISM_DESC"
@@ -921,8 +785,7 @@ ccs_cyber_creed_construction_xenophile = {
         unfulfilled_effect = -0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 num_communications > 3
                 any_owned_species = {
                     NOR = {
@@ -942,7 +805,7 @@ ccs_cyber_creed_construction_xenophile = {
         }
     }
 
-    demand = { # "XENOIST_REFUGEES_WELCOME"
+    demand = {
         title = "XENOIST_REFUGEES_WELCOME"
         unfulfilled_title = "XENOIST_REFUGEES_UNWELCOME"
         desc = "XENOIST_REFUGEES_WELCOME_DESC"
@@ -951,8 +814,7 @@ ccs_cyber_creed_construction_xenophile = {
         unfulfilled_effect = -10
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 any_relation = {
                     is_country_type = default
                     has_communications = prev
@@ -977,8 +839,7 @@ ccs_cyber_creed_construction_xenophile = {
         unfulfilled_effect = -0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 has_modifier = celebrate_diversity
             }
         }
@@ -999,8 +860,7 @@ ccs_cyber_creed_construction_xenophile = {
         fulfilled_effect = 0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 has_modifier = proclaim_superiority
             }
         }
@@ -1172,8 +1032,14 @@ ccs_cyber_creed_construction_xenophile = {
     inline_script = {
         script = "ccs/global_faction_demands"
         ETHIC = ethic_xenophile
-        ETHIC_FANATIC = ethic_fanatic_xenophile
         ETHIC_OPPOSED = ethic_xenophobe
+    }
+
+    # Fanatic Faction demands
+    inline_script = pop_faction_types/demands/custodian
+
+    on_create = {
+        set_pop_faction_flag = cyber_creed_faction
     }
 
     on_destroy = {
@@ -1182,99 +1048,18 @@ ccs_cyber_creed_construction_xenophile = {
             ETHIC = xenophile
         }
         inline_script = {
-            script = pop_faction_types/effect/suppress_on_destroy
+            script = pop_faction_types/effect/suppress_on_destroy_all
             ETHIC = xenophile
         }
     }
 
-    actions = {
-        embrace_faction = {
-            title = "EMBRACE_FACTION"
-            description = "EMBRACE_FACTION_DESC"
-
-            cost = {
-                unity = 5000
-            }
-
-            potential = {
-                exists = owner
-                owner = {
-                    OR = {
-                        is_subject = no
-                        NOT = { any_agreement = { agreement_preset = preset_dominion } }
-                    }
-                }
-            }
-
-            valid = {
-                custom_tooltip = {
-                    fail_text = EMBRACE_FACTION_COOLDOWN
-                    owner = {
-                        NOT = { has_modifier = embraced_faction_timer }
-                    }
-                }
-                support > 0.20
-                owner = {
-                    NOT = { has_ethic = "ethic_fanatic_xenophile" }
-                }
-            }
-
-            effect = {
-                add_modifier = { modifier = embraced_faction days = 3600 }
-                owner = {
-                    set_country_flag = has_embraced_faction
-                    shift_ethic = ethic_xenophile
-                    hidden_effect = {
-                        add_modifier = { modifier = embraced_faction_timer days = 3600 }
-                        every_pop_faction = {
-                            limit = { NOT = { is_same_value = root } }
-                            add_modifier = { modifier = embraced_another_faction days = 3600 }
-                        }
-                    }
-                }
-                hidden_effect = {
-                    save_event_target_as = TargetFaction
-                    owner = {
-                        every_relation = {
-                            limit = {
-                                is_ai = no
-                                is_country_type = default
-                                has_communications = prev
-                                has_intel_level = {
-                                    who = prev
-                                    category = government
-                                    level >= 1
-                                }
-                            }
-                            country_event = { id = factions.2000 }
-                        }
-                    }
-                }
-            }
-
-            ai_weight = {
-                base = 1
-                modifier = {
-                    factor = 0
-                    support < 0.50
-                    owner = {
-                        has_ethic = ethic_xenophile
-                    }
-                }
-                modifier = {
-                    factor = 0
-                    owner = { has_valid_civic = civic_fanatic_purifiers }
-                }
-                modifier = {
-                    factor = 0
-                    owner = {
-                        count_pop_faction = {
-                            count < 4
-                        }
-                    }
-                }
-            }
-        }
+    # Actions
+    inline_script = {
+        script = pop_faction_types/actions/advocate_faction
+    }
+    inline_script = {
+        script = pop_faction_types/actions/embrace_faction
+        ETHIC = xenophile
     }
     inline_script = {
         script = pop_faction_types/actions/promote_faction
@@ -1284,51 +1069,8 @@ ccs_cyber_creed_construction_xenophile = {
         script = pop_faction_types/actions/suppress_faction
         ETHIC = xenophile
     }
-    actions = {
-        # Faction Extortion Buttons
-        extort_faction = {
-            title = "EXTORT_FACTION"
-            description = "EXTORT_FACTION_DESC"
-
-            potential = {
-                exists = owner
-                owner = {
-                    is_oligarchic_authority = yes
-                    has_country_flag = cyber_collectivist
-                }
-                is_faction_extorted = no
-            }
-
-            effect = {
-                set_faction_extorted = yes
-                custom_tooltip = engineering_research_extortion_tt
-                custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-            }
-
-            ai_weight = {
-                base = 0
-            }
-        }
-        cancel_extort_faction = {
-            title = "CANCEL_EXTORT_FACTION"
-            description = "CANCEL_EXTORT_FACTION_DESC"
-
-            potential = {
-                exists = owner
-                owner = {
-                    is_oligarchic_authority = yes
-                    has_country_flag = cyber_collectivist
-                }
-                is_faction_extorted = yes
-            }
-
-            effect = {
-                set_faction_extorted = no
-            }
-
-            ai_weight = {
-                base = 0
-            }
-        }
+    inline_script = {
+        script = pop_faction_types/actions/extort_faction
+        RESOURCE = engineering_research
     }
 }

@@ -1,5 +1,5 @@
 #### COUNCIL and RULER position demands ####
-# Copy of vanilla pop_faction_types/global_faction_demands. Only change: the "represented on council"
+# Copy of vanilla pop_faction_types/demands/global. Only change: the "represented on council"
 # penalty is -10 instead of -20, as with four creed factions at least one will never hold a seat.
 
 demand = {

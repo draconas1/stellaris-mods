@@ -1,7 +1,10 @@
 ccs_cyber_creed_research_robots = {
-    election_header = "GFX_faction_header_yellow"
     guiding_ethic = ethic_spiritualist
-    visual_ethic = "traditionalist_visual_ethic"
+    swappable_data = {
+        default = {
+            visual_ethic = "traditionalist_visual_ethic"
+        }
+    }
     use_guiding_ethic_as_pop_filter = no
     use_guiding_ethic_as_growth_factor = no
 
@@ -14,22 +17,14 @@ ccs_cyber_creed_research_robots = {
 
     resources = {
         category = pop_factions
-        inline_script = pop_faction_types/shared_unity_production
+        inline_script = pop_faction_types/resources/unity_trade
         produces = {
             engineering_research = @faction_major_output
         }
-        produces = {
-            trigger = {
-                owner = {
-                    OR = {
-                        has_valid_civic = civic_crowdsourcing
-                        has_valid_civic = civic_corporate_crowdsourcing
-                    }
-                }
-            }
-            engineering_research = @faction_major_output
-            physics_research = @faction_minor_output
-            mult = @crowdsourcing_multiplier
+        inline_script = {
+            script = pop_faction_types/resources/research
+            MAJOR_TECH = engineering
+            MINOR_TECH = physics
         }
     }
 
@@ -57,7 +52,7 @@ ccs_cyber_creed_research_robots = {
         inline_script = pop_faction_types/can_join_faction/base_shackled
     }
 
-    inline_script = pop_faction_types/attraction/promote_suppress_tags
+    inline_script = pop_faction_types/attraction/ideological_tags
 
     pop_attraction_tag = {
         desc = POP_ATTRACTION_IS_ROBOT_POS
@@ -74,8 +69,8 @@ ccs_cyber_creed_research_robots = {
     attraction = {
         base = 100
 
-        inline_script = pop_faction_types/attraction/promote_suppress_attraction
         inline_script = pop_faction_types/attraction/leader_attraction
+        inline_script = pop_faction_types/attraction/ideological_attraction
 
         modifier = {
             factor = 2
@@ -104,13 +99,13 @@ ccs_cyber_creed_research_robots = {
 
     # DEMAND: Faction Outraged (by a GalCom Resolution)
     inline_script = {
-        script = pop_faction_types/demand_faction_outraged
+        script = pop_faction_types/demands/outraged
         FLAG = galcom_resolution_passed_anti_technologist
     }
 
     # DEMAND: Faction Pleased (by a GalCom Resolution)
     inline_script = {
-        script = pop_faction_types/demand_faction_pleased
+        script = pop_faction_types/demands/pleased
         FLAG = galcom_resolution_passed_pro_technologist
     }
 
@@ -146,8 +141,7 @@ ccs_cyber_creed_research_robots = {
         unfulfilled_effect = -20
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 is_subject = no
                 any_relation = {
                     has_communications = root.owner
@@ -199,8 +193,7 @@ ccs_cyber_creed_research_robots = {
 
         potential = {
             years_passed >= 50 #otherwise, just a penalty for meeting Mechanists early
-            exists = owner
-            owner = {
+            owner? = {
                 NOT = { has_ascension_perk = ap_synthetic_evolution }
                 is_individual_machine = no
                 any_relation = {
@@ -244,8 +237,7 @@ ccs_cyber_creed_research_robots = {
         unfulfilled_effect = -0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 OR = {
                     has_modifier = fallen_empire_gift_databanks
                     has_modifier = curator_insight
@@ -273,8 +265,7 @@ ccs_cyber_creed_research_robots = {
 
         potential = {
             host_has_dlc = "Ancient Relics Story Pack"
-            exists = owner
-            owner = {
+            owner? = {
                 OR = {
                     has_country_flag = irassian_world_found
                     has_country_flag = yuht_world_found
@@ -311,8 +302,7 @@ ccs_cyber_creed_research_robots = {
         }
 
         trigger = {
-            exists = owner
-            owner = {
+            owner? = {
                 has_policy_flag = research_restriction_no_restriction
             }
         }
@@ -333,8 +323,7 @@ ccs_cyber_creed_research_robots = {
         }
 
         trigger = {
-            exists = owner
-            owner = {
+            owner? = {
                 has_policy_flag = research_restriction_dangerous_encouraged
             }
         }
@@ -503,8 +492,14 @@ ccs_cyber_creed_research_robots = {
     inline_script = {
         script = "ccs/global_faction_demands"
         ETHIC = ethic_spiritualist
-        ETHIC_FANATIC = ethic_fanatic_spiritualist
         ETHIC_OPPOSED = ethic_materialist
+    }
+
+    # Fanatic Faction demands
+    inline_script = pop_faction_types/demands/custodian
+
+    on_create = {
+        set_pop_faction_flag = cyber_creed_faction
     }
 
     on_destroy = {
@@ -513,98 +508,17 @@ ccs_cyber_creed_research_robots = {
             ETHIC = spiritualist
         }
         inline_script = {
-            script = pop_faction_types/effect/suppress_on_destroy
+            script = pop_faction_types/effect/suppress_on_destroy_all
             ETHIC = spiritualist
         }
     }
-    actions = {
-        embrace_faction = {
-            title = "EMBRACE_FACTION"
-            description = "EMBRACE_FACTION_DESC"
-
-            cost = {
-                unity = 5000
-            }
-
-            potential = {
-                exists = owner
-                owner = {
-                    OR = {
-                        is_subject = no
-                        NOT = { any_agreement = { agreement_preset = preset_dominion } }
-                    }
-                }
-            }
-
-            valid = {
-                custom_tooltip = {
-                    fail_text = EMBRACE_FACTION_COOLDOWN
-                    owner = {
-                        NOT = { has_modifier = embraced_faction_timer }
-                    }
-                }
-                support > 0.20
-                owner = {
-                    NOT = { has_ethic = "ethic_fanatic_spiritualist" }
-                }
-            }
-
-            effect = {
-                add_modifier = { modifier = embraced_faction days = 3600 }
-                owner = {
-                    set_country_flag = has_embraced_faction
-                    shift_ethic = ethic_spiritualist
-                    hidden_effect = {
-                        add_modifier = { modifier = embraced_faction_timer days = 3600 }
-                        every_pop_faction = {
-                            limit = { NOT = { is_same_value = root } }
-                            add_modifier = { modifier = embraced_another_faction days = 3600 }
-                        }
-                    }
-                }
-                hidden_effect = {
-                    save_event_target_as = TargetFaction
-                    owner = {
-                        every_relation = {
-                            limit = {
-                                is_ai = no
-                                is_country_type = default
-                                has_communications = prev
-                                has_intel_level = {
-                                    who = prev
-                                    category = government
-                                    level >= 1
-                                }
-                            }
-                            country_event = { id = factions.2000 }
-                        }
-                    }
-                }
-            }
-
-            ai_weight = {
-                base = 1
-                modifier = {
-                    factor = 0
-                    support < 0.50
-                    owner = {
-                        has_ethic = ethic_spiritualist
-                    }
-                }
-                modifier = {
-                    factor = 0
-                    owner = { has_valid_civic = civic_fanatic_purifiers }
-                }
-                modifier = {
-                    factor = 0
-                    owner = {
-                        count_pop_faction = {
-                            count < 4
-                        }
-                    }
-                }
-            }
-        }
+    # Actions
+    inline_script = {
+        script = pop_faction_types/actions/advocate_faction
+    }
+    inline_script = {
+        script = pop_faction_types/actions/embrace_faction
+        ETHIC = spiritualist
     }
     inline_script = {
         script = pop_faction_types/actions/promote_faction
@@ -614,60 +528,20 @@ ccs_cyber_creed_research_robots = {
         script = pop_faction_types/actions/suppress_faction
         ETHIC = spiritualist
     }
-    actions = {
-        # Faction Extortion Buttons
-        extort_faction = {
-            title = "EXTORT_FACTION"
-            description = "EXTORT_FACTION_DESC"
-
-            potential = {
-                exists = owner
-                owner = {
-                    is_oligarchic_authority = yes
-                    has_country_flag = cyber_collectivist
-                }
-                is_faction_extorted = no
-            }
-
-            effect = {
-                set_faction_extorted = yes
-                custom_tooltip = engineering_research_extortion_tt
-                custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-            }
-
-            ai_weight = {
-                base = 0
-            }
-        }
-        cancel_extort_faction = {
-            title = "CANCEL_EXTORT_FACTION"
-            description = "CANCEL_EXTORT_FACTION_DESC"
-
-            potential = {
-                exists = owner
-                owner = {
-                    is_oligarchic_authority = yes
-                    has_country_flag = cyber_collectivist
-                }
-                is_faction_extorted = yes
-            }
-
-            effect = {
-                set_faction_extorted = no
-            }
-
-            ai_weight = {
-                base = 0
-            }
-        }
+    inline_script = {
+        script = pop_faction_types/actions/extort_faction
+        RESOURCE = engineering_research
     }
 }
 
 
 ccs_cyber_creed_research_norobots = {
-    election_header = "GFX_faction_header_yellow"
     guiding_ethic = ethic_spiritualist
-    visual_ethic = "traditionalist_visual_ethic"
+    swappable_data = {
+        default = {
+            visual_ethic = "traditionalist_visual_ethic"
+        }
+    }
     use_guiding_ethic_as_pop_filter = no
     use_guiding_ethic_as_growth_factor = no
 
@@ -680,22 +554,14 @@ ccs_cyber_creed_research_norobots = {
 
     resources = {
         category = pop_factions
-        inline_script = pop_faction_types/shared_unity_production
+        inline_script = pop_faction_types/resources/unity_trade
         produces = {
             engineering_research = @faction_major_output
         }
-        produces = {
-            trigger = {
-                owner = {
-                    OR = {
-                        has_valid_civic = civic_crowdsourcing
-                        has_valid_civic = civic_corporate_crowdsourcing
-                    }
-                }
-            }
-            engineering_research = @faction_major_output
-            physics_research = @faction_minor_output
-            mult = @crowdsourcing_multiplier
+        inline_script = {
+            script = pop_faction_types/resources/research
+            MAJOR_TECH = engineering
+            MINOR_TECH = physics
         }
     }
 
@@ -723,13 +589,13 @@ ccs_cyber_creed_research_norobots = {
         inline_script = pop_faction_types/can_join_faction/base_shackled
     }
 
-    inline_script = pop_faction_types/attraction/promote_suppress_tags
+    inline_script = pop_faction_types/attraction/ideological_tags
 
     attraction = {
         base = 100
 
-        inline_script = pop_faction_types/attraction/promote_suppress_attraction
         inline_script = pop_faction_types/attraction/leader_attraction
+        inline_script = pop_faction_types/attraction/ideological_attraction
     }
 
     leader = {
@@ -755,18 +621,18 @@ ccs_cyber_creed_research_norobots = {
 
     # DEMAND: Faction Outraged (by a GalCom Resolution)
     inline_script = {
-        script = pop_faction_types/demand_faction_outraged
+        script = pop_faction_types/demands/outraged
         FLAG = galcom_resolution_passed_anti_traditionalist
     }
 
     # DEMAND: Faction Pleased (by a GalCom Resolution)
     inline_script = {
-        script = pop_faction_types/demand_faction_pleased
+        script = pop_faction_types/demands/pleased
         FLAG = galcom_resolution_passed_pro_traditionalist
     }
 
 
-    demand = { # "TRADITIONALIST_NO_ROBOTS"
+    demand = {
         title = "TRADITIONALIST_NO_ROBOTS"
         unfulfilled_title = "TRADITIONALIST_ROBOTS"
         desc = "TRADITIONALIST_NO_ROBOTS_DESC"
@@ -775,8 +641,7 @@ ccs_cyber_creed_research_norobots = {
         fulfilled_effect = 0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 NOT = {
                     has_origin = origin_cybernetic_creed
                     is_individual_machine = yes
@@ -791,7 +656,7 @@ ccs_cyber_creed_research_norobots = {
         }
     }
 
-    demand = { # "TRADITIONALIST_NO_ROBOT_RIGHTS"
+    demand = {
         title = "TRADITIONALIST_NO_ROBOT_RIGHTS"
         unfulfilled_title = "TRADITIONALIST_ROBOT_RIGHTS"
         desc = "TRADITIONALIST_NO_ROBOT_RIGHTS_DESC"
@@ -800,8 +665,7 @@ ccs_cyber_creed_research_norobots = {
         fulfilled_effect = 0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 can_set_ai_policy = yes
                 NOT = { has_policy_flag = ai_full_rights }
                 is_individual_machine = no
@@ -815,7 +679,7 @@ ccs_cyber_creed_research_norobots = {
         }
     }
 
-    demand = { # "TRADITIONALIST_NO_FULL_ROBOT_RIGHTS"
+    demand = {
         title = "TRADITIONALIST_NO_FULL_ROBOT_RIGHTS"
         unfulfilled_title = "TRADITIONALIST_FULL_ROBOT_RIGHTS"
         desc = "TRADITIONALIST_NO_FULL_ROBOT_RIGHTS_DESC"
@@ -824,8 +688,7 @@ ccs_cyber_creed_research_norobots = {
         fulfilled_effect = 0.001
 
         potential = {
-            exists = owner
-            owner = {
+            owner? = {
                 is_individual_machine = no
                 can_set_ai_policy = yes
                 has_policy_flag = ai_full_rights
@@ -1038,8 +901,14 @@ ccs_cyber_creed_research_norobots = {
     inline_script = {
         script = "ccs/global_faction_demands"
         ETHIC = ethic_spiritualist
-        ETHIC_FANATIC = ethic_fanatic_spiritualist
         ETHIC_OPPOSED = ethic_materialist
+    }
+
+    # Fanatic Faction demands
+    inline_script = pop_faction_types/demands/custodian
+
+    on_create = {
+        set_pop_faction_flag = cyber_creed_faction
     }
 
     on_destroy = {
@@ -1048,98 +917,17 @@ ccs_cyber_creed_research_norobots = {
             ETHIC = spiritualist
         }
         inline_script = {
-            script = pop_faction_types/effect/suppress_on_destroy
+            script = pop_faction_types/effect/suppress_on_destroy_all
             ETHIC = spiritualist
         }
     }
-    actions = {
-        embrace_faction = {
-            title = "EMBRACE_FACTION"
-            description = "EMBRACE_FACTION_DESC"
-
-            cost = {
-                unity = 5000
-            }
-
-            potential = {
-                exists = owner
-                owner = {
-                    OR = {
-                        is_subject = no
-                        NOT = { any_agreement = { agreement_preset = preset_dominion } }
-                    }
-                }
-            }
-
-            valid = {
-                custom_tooltip = {
-                    fail_text = EMBRACE_FACTION_COOLDOWN
-                    owner = {
-                        NOT = { has_modifier = embraced_faction_timer }
-                    }
-                }
-                support > 0.20
-                owner = {
-                    NOT = { has_ethic = "ethic_fanatic_spiritualist" }
-                }
-            }
-
-            effect = {
-                add_modifier = { modifier = embraced_faction days = 3600 }
-                owner = {
-                    set_country_flag = has_embraced_faction
-                    shift_ethic = ethic_spiritualist
-                    hidden_effect = {
-                        add_modifier = { modifier = embraced_faction_timer days = 3600 }
-                        every_pop_faction = {
-                            limit = { NOT = { is_same_value = root } }
-                            add_modifier = { modifier = embraced_another_faction days = 3600 }
-                        }
-                    }
-                }
-                hidden_effect = {
-                    save_event_target_as = TargetFaction
-                    owner = {
-                        every_relation = {
-                            limit = {
-                                is_ai = no
-                                is_country_type = default
-                                has_communications = prev
-                                has_intel_level = {
-                                    who = prev
-                                    category = government
-                                    level >= 1
-                                }
-                            }
-                            country_event = { id = factions.2000 }
-                        }
-                    }
-                }
-            }
-
-            ai_weight = {
-                base = 1
-                modifier = {
-                    factor = 0
-                    support < 0.50
-                    owner = {
-                        has_ethic = ethic_spiritualist
-                    }
-                }
-                modifier = {
-                    factor = 0
-                    owner = { has_valid_civic = civic_fanatic_purifiers }
-                }
-                modifier = {
-                    factor = 0
-                    owner = {
-                        count_pop_faction = {
-                            count < 4
-                        }
-                    }
-                }
-            }
-        }
+    # Actions
+    inline_script = {
+        script = pop_faction_types/actions/advocate_faction
+    }
+    inline_script = {
+        script = pop_faction_types/actions/embrace_faction
+        ETHIC = spiritualist
     }
     inline_script = {
         script = pop_faction_types/actions/promote_faction
@@ -1149,51 +937,8 @@ ccs_cyber_creed_research_norobots = {
         script = pop_faction_types/actions/suppress_faction
         ETHIC = spiritualist
     }
-    actions = {
-        # Faction Extortion Buttons
-        extort_faction = {
-            title = "EXTORT_FACTION"
-            description = "EXTORT_FACTION_DESC"
-
-            potential = {
-                exists = owner
-                owner = {
-                    is_oligarchic_authority = yes
-                    has_country_flag = cyber_collectivist
-                }
-                is_faction_extorted = no
-            }
-
-            effect = {
-                set_faction_extorted = yes
-                custom_tooltip = engineering_research_extortion_tt
-                custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-            }
-
-            ai_weight = {
-                base = 0
-            }
-        }
-        cancel_extort_faction = {
-            title = "CANCEL_EXTORT_FACTION"
-            description = "CANCEL_EXTORT_FACTION_DESC"
-
-            potential = {
-                exists = owner
-                owner = {
-                    is_oligarchic_authority = yes
-                    has_country_flag = cyber_collectivist
-                }
-                is_faction_extorted = yes
-            }
-
-            effect = {
-                set_faction_extorted = no
-            }
-
-            ai_weight = {
-                base = 0
-            }
-        }
+    inline_script = {
+        script = pop_faction_types/actions/extort_faction
+        RESOURCE = engineering_research
     }
 }
