@@ -3,6 +3,7 @@ trait_robot_digital_1 = {
 	category = robotic
 	initial = no
 	randomized = no
+	improves_leaders = yes
 	allowed_archetypes = { ROBOT MACHINE }
 	tags = { machine positive habitability housing special }
 	opposites = {  }
@@ -16,6 +17,7 @@ trait_robot_digital_1 = {
 	}
 
 	modifier = {
+		leader_species_weight_mult = 0.25
 		habitability_floor_add = 0.25
 	}
 	triggered_species_modifier = {
@@ -60,6 +62,7 @@ trait_robot_digital_2 = {
 	category = robotic
 	initial = no
 	randomized = no
+	improves_leaders = yes
 	allowed_archetypes = { ROBOT MACHINE }
 	tags = { machine positive pop_output habitability housing special }
 	opposites = {  }
@@ -73,6 +76,7 @@ trait_robot_digital_2 = {
 	}
 
 	modifier = {
+		leader_species_weight_mult = 0.25
 		habitability_floor_add = 0.25
 	}
 

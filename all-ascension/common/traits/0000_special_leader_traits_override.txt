@@ -64,7 +64,7 @@ leader_trait_erudite = {
 	# Any Class - Planet Modifier
 	triggered_planet_modifier = {
 		potential = {
-			is_ruler = no
+            leader_can_govern = yes
 		}
 		planet_pops_upkeep_mult = -0.10
 		pop_amenities_usage_mult = -0.10
@@ -72,7 +72,7 @@ leader_trait_erudite = {
 	# Any Class - Sector Modifier
 	triggered_sector_modifier = {
 		potential = {
-			is_ruler = no
+            leader_can_govern = yes
 		}
 		planet_pops_upkeep_mult = -0.05
 		pop_amenities_usage_mult = -0.05
@@ -153,10 +153,28 @@ leader_trait_cyborg = {
         }
         federation_experience_add = 1
     }
+    # Official - Advocate Modifier
+    triggered_advocate_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        ideological_resistance_vs_rival_mult = 0.05
+    }
+    # Official - Cultural Envoy Modifier
+    triggered_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        ship_cultural_envoy_consumer_goods_upkeep_mult = -0.10
+    }
     # Any Class - Planet Modifier
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_jobs_physics_research_produces_mult = 0.10
         planet_jobs_society_research_produces_mult = 0.10
@@ -165,7 +183,7 @@ leader_trait_cyborg = {
     # Any Class - Planet Modifier for cyber machines
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             owner = { is_machine_empire = yes }
         }
         planet_pop_assembly_mult = 0.2
@@ -173,7 +191,7 @@ leader_trait_cyborg = {
     # Any Class - Sector Modifier
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_jobs_physics_research_produces_mult = 0.05
         planet_jobs_society_research_produces_mult = 0.05
@@ -181,7 +199,7 @@ leader_trait_cyborg = {
     }
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             owner = { is_machine_empire = yes }
         }
         planet_pop_assembly_mult = 0.1
@@ -207,7 +225,7 @@ leader_trait_cyborg = {
         }
         leaders_upkeep_mult = -0.25
     }
-	leader_class = { commander scientist official }
+    leader_class = { commander scientist official }
 	opposites = {
 		leader_trait_synthetic
 	}
@@ -283,17 +301,35 @@ leader_trait_synthetic = {
         }
         federation_experience_add = 1
     }
+    # Official - Advocate Modifier
+    triggered_advocate_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        ideological_strength_malus_mult = -0.10
+    }
+    # Official - Cultural Envoy Modifier
+    triggered_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        cultural_envoy_opinion_loss_mult = -0.10
+    }
     # Any Class - Planet Modifier
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         robotic_pop_bonus_workforce_mult = 0.05
     }
     # Any Class - Sector Modifier
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         robotic_pop_bonus_workforce_mult = 0.025
     }
@@ -318,20 +354,37 @@ leader_trait_synthetic = {
 }
 
 leader_trait_psionic = {
-	inline_script = {
-		script = trait/icon_psionic
-		CLASS = leader
-		ICON = "GFX_leader_trait_psionic"
-		RARITY = common
-		COUNCIL = triggered
-		TIER = none
-	}
-    # Any Class - Ruler
+    inline_script = {
+        script = trait/icon_psionic
+        CLASS = leader
+        ICON = "GFX_leader_trait_psionic"
+        RARITY = common
+        COUNCIL = triggered
+        TIER = none
+    }
+    # Any Class - Ruler - Regular
     triggered_councilor_modifier = {
         potential = {
             is_ruler = yes
+            exists = owner
+            owner = { is_gestalt = no }
         }
         pop_government_ethic_attraction = 0.10
+        mult = value:transcended_psionic_multiplier
+    }
+    # Any Class - Ruler - Gestalt
+    triggered_councilor_modifier = {
+        potential = {
+            is_ruler = yes
+            exists = owner
+            owner = { is_gestalt = yes }
+        }
+        planet_crime_no_happiness_add = -10
+        mult = value:transcended_psionic_multiplier
+    }
+    # Any Class - Ruler - Common
+    triggered_councilor_modifier = {
+        potential = { is_ruler = yes }
         country_ruler_influence_produces_add = 0.5
         mult = value:transcended_psionic_multiplier
     }
@@ -420,10 +473,30 @@ leader_trait_psionic = {
         federation_experience_add = 1
         mult = value:transcended_psionic_multiplier
     }
+    # Official - Advocate Modifier
+    triggered_advocate_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        advocate_ideological_strength_mult = 0.10
+        mult = value:transcended_psionic_multiplier
+    }
+    # Official - Self Modifier
+    triggered_self_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        cultural_envoy_leader_exp_gain_mult = 0.10
+        mult = value:transcended_psionic_multiplier
+    }
     # Any Class - Planet Modifier
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_jobs_unity_produces_mult = 0.10
         mult = value:transcended_psionic_multiplier
@@ -431,7 +504,7 @@ leader_trait_psionic = {
     # Any Class - Sector Modifier
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_jobs_unity_produces_mult = 0.05
         mult = value:transcended_psionic_multiplier
@@ -453,7 +526,7 @@ leader_trait_psionic = {
         leader_lifespan_add = 60
     }
 
-	leader_class = { commander scientist official }
+    leader_class = { commander scientist official }
 	opposites = {
 	}
 	initial = no
@@ -582,10 +655,30 @@ leader_trait_chosen = {
         cohesion_ethics_penalty_mult = -0.25
         mult = value:transcended_psionic_multiplier
     }
+    # Official - Advocate Modifier
+    triggered_advocate_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        advocate_ideological_strength_mult = 0.15
+        mult = value:transcended_psionic_multiplier
+    }
+    # Official - Cultural Envoy Modifier
+    triggered_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        cultural_envoy_conversion_rate_add = 6
+        mult = value:transcended_psionic_multiplier
+    }
     # Any Class - Planet Modifier
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_jobs_unity_produces_mult = 0.20
         mult = value:transcended_psionic_multiplier
@@ -593,7 +686,7 @@ leader_trait_chosen = {
     # Any Class - Sector Modifier
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_jobs_unity_produces_mult = 0.10
         mult = value:transcended_psionic_multiplier
@@ -685,10 +778,30 @@ leader_trait_composer_chosen = {
         cohesion_ethics_penalty_mult = -0.25
         mult = value:transcended_psionic_multiplier
     }
+    # Official - Advocate Modifier
+    triggered_advocate_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        advocate_ideological_strength_mult = 0.15
+        mult = value:transcended_psionic_multiplier
+    }
+    # Official - Cultural Envoy Modifier
+    triggered_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        cultural_envoy_conversion_rate_add = 6
+        mult = value:transcended_psionic_multiplier
+    }
     # Any Class - Planet Modifier
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         logistic_growth_mult = 0.05
         planet_jobs_produces_mult = 0.05
@@ -697,7 +810,7 @@ leader_trait_composer_chosen = {
     # Any Class - Sector Modifier
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         logistic_growth_mult = 0.025
         planet_jobs_produces_mult = 0.025
@@ -708,7 +821,7 @@ leader_trait_composer_chosen = {
         country_ruler_influence_produces_add = 0.5
         mult = value:transcended_psionic_multiplier
     }
-	leader_class = { commander scientist official }
+    leader_class = { commander scientist official }
 	opposites = {
 		leader_trait_synthetic
 	}
@@ -814,10 +927,30 @@ leader_trait_instrument_chosen = {
         cohesion_ethics_penalty_mult = -0.25
         mult = value:transcended_psionic_multiplier
     }
+    # Official - Advocate Modifier
+    triggered_advocate_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        advocate_ideological_strength_mult = 0.15
+        mult = value:transcended_psionic_multiplier
+    }
+    # Official - Cultural Envoy Modifier
+    triggered_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        cultural_envoy_conversion_rate_add = 6
+        mult = value:transcended_psionic_multiplier
+    }
     # Any Class - Planet Modifier - Stability
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_stability_add = 5
         mult = value:transcended_psionic_multiplier
@@ -825,7 +958,7 @@ leader_trait_instrument_chosen = {
     # Any Class - Planet Modifier - Non-Gestalt
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             trait_is_gestalt_check = no
         }
         pop_slave_bonus_workforce_mult = 0.20
@@ -834,7 +967,7 @@ leader_trait_instrument_chosen = {
     # Any Class - Planet Modifier - Gestalt
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             trait_is_gestalt_check = yes
         }
         pop_cat_simple_drone_bonus_workforce_mult = 0.15
@@ -843,7 +976,7 @@ leader_trait_instrument_chosen = {
     # Any Class - Sector Modifier - Stability
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_stability_add = 2.5
         mult = value:transcended_psionic_multiplier
@@ -851,7 +984,7 @@ leader_trait_instrument_chosen = {
     # Any Class - Sector Modifier - Non-Gestalt
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             trait_is_gestalt_check = no
         }
         pop_slave_bonus_workforce_mult = 0.10
@@ -860,7 +993,7 @@ leader_trait_instrument_chosen = {
     # Any Class - Sector Modifier - Gestalt
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             trait_is_gestalt_check = yes
         }
         pop_cat_simple_drone_bonus_workforce_mult = 0.075
@@ -871,7 +1004,7 @@ leader_trait_instrument_chosen = {
         country_ruler_influence_produces_add = 0.5
         mult = value:transcended_psionic_multiplier
     }
-	leader_class = { commander scientist official }
+    leader_class = { commander scientist official }
 	opposites = {
 		leader_trait_synthetic
 	}
@@ -959,10 +1092,30 @@ leader_trait_eater_chosen = {
         cohesion_ethics_penalty_mult = -0.25
         mult = value:transcended_psionic_multiplier
     }
+    # Official - Advocate Modifier
+    triggered_advocate_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        advocate_ideological_strength_mult = 0.15
+        mult = value:transcended_psionic_multiplier
+    }
+    # Official - Cultural Envoy Modifier
+    triggered_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        cultural_envoy_conversion_rate_add = 6
+        mult = value:transcended_psionic_multiplier
+    }
     # Any Class - Planet Modifier
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             is_gestalt = no
             exists = planet
             planet = { NOT = { has_knights_zone = yes } }
@@ -972,7 +1125,7 @@ leader_trait_eater_chosen = {
     }
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             is_gestalt = no
             exists = planet
             planet = { has_knights_zone = yes }
@@ -982,7 +1135,7 @@ leader_trait_eater_chosen = {
     }
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             is_gestalt = yes
         }
         job_warrior_drone_add = 200
@@ -991,7 +1144,7 @@ leader_trait_eater_chosen = {
     # Any Class - Sector Modifier
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             is_gestalt = no
         }
         job_soldier_add = 100
@@ -999,7 +1152,7 @@ leader_trait_eater_chosen = {
     }
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             is_gestalt = yes
         }
         job_warrior_drone_add = 100
@@ -1116,10 +1269,30 @@ leader_trait_cradle_chosen = {
         cohesion_ethics_penalty_mult = -0.5
         mult = value:transcended_psionic_multiplier
     }
+    # Official - Advocate Modifier
+    triggered_advocate_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        advocate_ideological_strength_mult = 0.15
+        mult = value:transcended_psionic_multiplier
+    }
+    # Official - Cultural Envoy Modifier
+    triggered_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        cultural_envoy_conversion_rate_add = 6
+        mult = value:transcended_psionic_multiplier
+    }
     # Any Class - Planet Modifier - Non-Gestalt
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             is_gestalt = no
         }
         pop_happiness = 0.15
@@ -1129,7 +1302,7 @@ leader_trait_cradle_chosen = {
     # Any Class - Planet Modifier - Gestalt
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             is_gestalt = yes
         }
         planet_crime_no_happiness_mult = -0.2
@@ -1139,7 +1312,7 @@ leader_trait_cradle_chosen = {
     # Any Class - Sector Modifier - Non-Gestalt
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             is_gestalt = no
         }
         pop_happiness = 0.075
@@ -1149,7 +1322,7 @@ leader_trait_cradle_chosen = {
     # Any Class - Sector Modifier - Gestalt
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
             is_gestalt = yes
         }
         planet_crime_no_happiness_mult = -0.1
@@ -1248,10 +1421,30 @@ leader_trait_whisperers_chosen = {
         cohesion_ethics_penalty_mult = -0.25
         mult = value:transcended_psionic_multiplier
     }
+    # Official - Advocate Modifier
+    triggered_advocate_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        advocate_ideological_strength_mult = 0.15
+        mult = value:transcended_psionic_multiplier
+    }
+    # Official - Cultural Envoy Modifier
+    triggered_modifier = {
+        potential = {
+            has_force_of_will_dlc = yes
+            is_ruler = no
+            leader_class = official
+        }
+        cultural_envoy_conversion_rate_add = 6
+        mult = value:transcended_psionic_multiplier
+    }
     # Any Class - Planet Modifier
     triggered_planet_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_jobs_physics_research_produces_mult = 0.10
         planet_jobs_society_research_produces_mult = 0.10
@@ -1261,14 +1454,15 @@ leader_trait_whisperers_chosen = {
     # Any Class - Sector Modifier
     triggered_sector_modifier = {
         potential = {
-            is_ruler = no
+            leader_can_govern = yes
         }
         planet_jobs_physics_research_produces_mult = 0.05
         planet_jobs_society_research_produces_mult = 0.05
         planet_jobs_engineering_research_produces_mult = 0.05
         mult = value:transcended_psionic_multiplier
     }
-	leader_class = { commander scientist official }
+
+    leader_class = { commander scientist official }
 	opposites = {
 		leader_trait_synthetic
 	}

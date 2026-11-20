@@ -19,6 +19,24 @@ leader_trait_limited_cyborg = {
 		pop_ethic_spiritualist_attraction_mult = 0.25
 		empire_size_districts_mult = -0.05
 	}
+	# Official - Advocate Modifier
+	triggered_advocate_modifier = {
+		potential = {
+			has_force_of_will_dlc = yes
+			is_ruler = no
+			leader_class = official
+		}
+		advocate_ideological_strength_mult = 0.05
+	}
+	# Official - Cultural Envoy Modifier
+	triggered_modifier = {
+		potential = {
+			has_force_of_will_dlc = yes
+			is_ruler = no
+			leader_class = official
+		}
+		ship_cultural_envoy_consumer_goods_upkeep_mult = -0.05
+	}
 	self_modifier = {
 		leaders_upkeep_mult = -0.10
 		species_leader_exp_gain = 0.1
@@ -112,7 +130,7 @@ leader_trait_ritualistic_implants_cyborg = {
 	# Any Class - Planet Modifier
 	triggered_planet_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
 			NOT = {
 				has_trait = leader_trait_cyborg
 			}
@@ -124,7 +142,7 @@ leader_trait_ritualistic_implants_cyborg = {
 	# Any Class - Sector Modifier
 	triggered_sector_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
 			NOT = {
 				has_trait = leader_trait_cyborg
 			}
@@ -150,14 +168,14 @@ leader_trait_ritualistic_implants_cyborg = {
 	}
 	triggered_planet_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
 			has_trait = leader_trait_cyborg
 		}
 		planet_jobs_unity_produces_mult = 0.10
 	}
 	triggered_sector_modifier = {
 		potential = {
-			is_ruler = no
+			leader_can_govern = yes
 			has_trait = leader_trait_cyborg
 		}
 		planet_jobs_unity_produces_mult = 0.05

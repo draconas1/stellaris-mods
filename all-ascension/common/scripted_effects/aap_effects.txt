@@ -173,10 +173,23 @@ aap_select_synth_species_target = {
 		if = {
 			limit = { NOT = { exists = event_target:target_species } }
 			log = "AAP ERROR: UNABLE TO FIND A VALID SYNTH ASSIMILATION TARGET"
-			use_founder_species_as_assimilation_target = { TRAITS = $TRAITS$ }
+
+			#### There is a script compile error with the double effect nesting, I think to do with the repeated nesting of the empty strings
+			#### easiest solution is to C&P, but it does mean I now have to keep a track of use_founder_species_as_assimilation_target
+			########### use_founder_species_as_assimilation_target ################
+			root.owner.species = {
+				save_event_target_as = target_species
+			}
+			$TRAITS$					# The founder species keeps its own traits, so this is empty
+			$SPECIES_EFFECT$
 		}
 	}
 	else = {
-		use_founder_species_as_assimilation_target = { TRAITS = $TRAITS$ }
+		########### use_founder_species_as_assimilation_target ################
+		root.owner.species = {
+			save_event_target_as = target_species
+		}
+		$TRAITS$					# The founder species keeps its own traits, so this is empty
+		$SPECIES_EFFECT$
 	}
 }

@@ -37,6 +37,7 @@ trait_cybernetic = {
     }
     custom_tooltip_with_modifiers = TRAIT_CYBORG_EFFECT
     modifier = {
+        leader_species_weight_mult = 0.25
         pop_environment_tolerance = 0.20
         army_damage_mult = 0.1
         leader_lifespan_add = 40

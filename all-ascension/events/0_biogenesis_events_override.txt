@@ -52,6 +52,13 @@ situation_event = {
         }
         ai_chance = {
             factor = 1
+            modifier = {
+                factor = 0
+                OR = {
+                    has_situation_flag = force_cloning_selection
+                    has_situation_flag = force_mutation_selection
+                }
+            }
         }
     }
 
@@ -80,6 +87,13 @@ situation_event = {
         }
         ai_chance = {
             factor = 1
+            modifier = {
+                factor = 0
+                OR = {
+                    has_situation_flag = force_purity_selection
+                    has_situation_flag = force_mutation_selection
+                }
+            }
         }
     }
 
@@ -105,6 +119,13 @@ situation_event = {
         }
         ai_chance = {
             factor = 1
+            modifier = {
+                factor = 0
+                OR = {
+                    has_situation_flag = force_cloning_selection
+                    has_situation_flag = force_purity_selection
+                }
+            }
         }
     }
 

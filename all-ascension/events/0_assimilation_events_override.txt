@@ -36,6 +36,7 @@ carrier_event = {
 					inline_script = traits/remove_all_psionic_traits
 					remove_trait = trait_hive_mind
 				"
+				SPECIES_EFFECT = ""
 				TRANSFER = assimilate_pop_group_effect
 			}
 		}
@@ -50,6 +51,7 @@ carrier_event = {
 					add_trait = trait_psionic
 					remove_trait = trait_hive_mind
 				"
+				SPECIES_EFFECT = ""
 				TRANSFER = assimilate_pop_group_effect
 			}
 		}
@@ -84,6 +86,7 @@ carrier_event = {
 					inline_script = traits/remove_all_psionic_traits
 					add_trait = trait_hive_mind
 				"
+				SPECIES_EFFECT = ""
 				TRANSFER = assimilate_pop_group_effect
 			}
 		}
@@ -98,6 +101,7 @@ carrier_event = {
 					add_trait = trait_psionic
 					add_trait = trait_hive_mind
 				"
+				SPECIES_EFFECT = ""
 				TRANSFER = assimilate_pop_group_effect
 			}
 		}
@@ -180,6 +184,12 @@ carrier_event = {
 					inline_script = traits/remove_all_cybernetic_traits
 					remove_trait = trait_hive_mind
 				"
+				SPECIES_EFFECT = "
+					inline_script = {
+						script = traits/replace_cyborg_climate_preference
+						SOURCE = event_target:old_species
+					}
+				"
 				TRANSFER = assimilate_pop_group_effect
 			}
 		}
@@ -196,6 +206,7 @@ carrier_event = {
 				add_trait = trait_cybernetic
 				remove_trait = trait_hive_mind
 			"
+				SPECIES_EFFECT = ""
 				TRANSFER = assimilate_pop_group_effect
 			}
 		}
@@ -233,6 +244,12 @@ carrier_event = {
 					inline_script = traits/remove_all_cybernetic_traits
 					add_trait = trait_hive_mind
 				"
+				SPECIES_EFFECT = "
+					inline_script = {
+						script = traits/replace_cyborg_climate_preference
+						SOURCE = event_target:old_species
+					}
+				"
 				TRANSFER = assimilate_pop_group_effect
 			}
 		}
@@ -249,6 +266,7 @@ carrier_event = {
 				add_trait = trait_cybernetic
 				add_trait = trait_hive_mind
 			"
+				SPECIES_EFFECT = ""
 				TRANSFER = assimilate_pop_group_effect
 			}
 		}
@@ -276,6 +294,7 @@ carrier_event = {
 			TYPE = synthetic
 			TARGET_SPECIES = aap_select_synth_species_target
 			TRAITS = ""
+			SPECIES_EFFECT = ""
 			TRANSFER = assimilate_pop_group_effect
 		}
 	}
