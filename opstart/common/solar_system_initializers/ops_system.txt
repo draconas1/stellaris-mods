@@ -159,7 +159,7 @@ ops_system = {
 			prevent_anomaly = yes
 		}
 	}
-	
+
 
 	init_effect = {
 	}

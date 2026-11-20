@@ -1,0 +1,11 @@
+gpm_spawn_precursor_features = {
+
+}
+
+gpm_roll_precursor_modifiers = {
+
+}
+
+gpm_scale_planet_modifiers = {
+
+}
