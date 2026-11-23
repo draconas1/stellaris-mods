@@ -4,10 +4,9 @@ tags={
 }
 dependencies={
 	"Guilli's Planet Modifiers and Features"
-	"Gigastructural Engineering & More (4.4)"
-	"[4.4] Birch Origin Fix"
+	"Gigastructural Engineering & More (4.6)"
 }
 name="Ex-Aeternum Birch World Origin"
 picture="thumbnail.png"
-supported_version="v4.4.*"
+supported_version="v4.6.*"
 remote_file_id="2910962293"
