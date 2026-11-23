@@ -4,5 +4,6 @@ tags={
 	"Buildings"
 }
 name="Cybernetic Creed Synod"
-supported_version="v4.5.*"
 picture="thumbnail.png"
+supported_version="v4.6.*"
+remote_file_id="3844912540"
