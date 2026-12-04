@@ -450,13 +450,13 @@ carrier_event = {
 	id = op_birch.002
 	hide_window = yes
 	is_triggered_only = yes
-
+#
 	immediate = {
 		change_pc = pc_barren_cold
 		gpm_precursor_planet_setup_no_modifiers = yes
 		add_modifier = { days = -1 modifier = "terraforming_candidate" }
-		add_modifier = { days = -1 modifier = "gpm_precursor_bunker_grid" multiplier = gpm_planet_size_multiplier_precursor }
-		add_modifier = { days = -1 modifier = "gpm_precursor_eternal_fortress" multiplier = gpm_planet_size_multiplier_precursor }
+		add_modifier = { days = -1 modifier = "gpm_precursor_bunker_grid" }
+		add_modifier = { days = -1 modifier = "gpm_precursor_eternal_fortress" }
 		gpm_spawn_precursor_features = yes
 		create_archaeological_site = gpm_precursor_generic_digsite
 	}
