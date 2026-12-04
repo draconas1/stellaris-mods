@@ -15,6 +15,7 @@ country_event = {
 
     immediate = {
         set_global_flag = ai_invasion_happened
+        set_global_flag = galactic_crisis_happened
         set_global_flag = ai_ghost_signal
         endgame_telemetry = ai_revolt
 

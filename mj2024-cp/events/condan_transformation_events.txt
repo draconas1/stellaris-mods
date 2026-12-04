@@ -201,9 +201,7 @@ country_event = {
                 is_councilor = yes
                 is_ruler = no
             }
-            set_skill = 1
-            add_skill_without_trait_selection = prev.council_level
-            condan_upgrade_gestalt_node = yes
+            condan_level_new_gestalt_node = yes
             set_gestalt_node_portrait_effect = yes
         }
 

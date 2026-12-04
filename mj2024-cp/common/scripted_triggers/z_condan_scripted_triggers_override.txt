@@ -14,3 +14,15 @@ is_crisis_faction = {
         has_country_flag = condan_has_become_contingency
     }
 }
+
+has_ambition = {
+	OR = {
+		has_ascension_perk = ap_defender_of_the_galaxy_nomads
+		has_ascension_perk = ap_become_the_crisis
+		has_ascension_perk = ap_cosmogenesis
+		has_ascension_perk = ap_behemoths
+		has_ascension_perk = ap_galactic_hyperthermia
+		has_ascension_perk = ap_force_of_will
+		has_ascension_perk = ap_condan # CONDAN
+	}
+}

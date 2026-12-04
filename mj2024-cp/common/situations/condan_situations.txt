@@ -103,7 +103,7 @@ condan_generate_unity_situation = {
         modifier = {
             add = -10000
             desc = condan_generate_unity_situation_otherap
-            target = { condan_has_non_synth_ascension_path = yes }
+            target = { has_ascension_path = yes }
         }
     }
 }

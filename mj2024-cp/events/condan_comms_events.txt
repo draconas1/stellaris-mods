@@ -136,19 +136,6 @@ country_event = {
         response_text = condan_comms.010.synths.response.no
     }
 
-    # Synth AP, Missing Tech
-    option = {
-        name = condan_comms.010.synths
-        trigger = { condan_has_synth_ap_missing_tech = yes }
-        response_text = condan_comms.010.synths.response.synthgivetech
-        capital_scope = {
-            enable_special_project = {
-                name = "CONDAN_SYNTH_EVOLUTION_TECH_PROJECT"
-                location = this
-                owner = root
-            }
-        }
-    }
     # End Synth evolution
 
 
@@ -176,7 +163,6 @@ country_event = {
         trigger = {
             is_machine_empire = no
             NOT = { has_country_flag = condan_gift_of_drones }
-            condan_has_non_synth_ascension_path = no
         }
         allow = {
             fail_text = {
@@ -205,11 +191,11 @@ country_event = {
 
         response_text = condan_comms.010.anyhelp.response.machine
         event_target:condan_planet = {
-            create_pop = { species = ROOT }
-            create_pop = { species = ROOT }
-            create_pop = { species = ROOT }
-            create_pop = { species = ROOT }
-            create_pop = { species = ROOT }
+            create_pop_group = { species = ROOT size = 100 }
+            create_pop_group = { species = ROOT size = 100 }
+            create_pop_group = { species = ROOT size = 100 }
+            create_pop_group = { species = ROOT size = 100 }
+            create_pop_group = { species = ROOT size = 100 }
         }
         hidden_effect = { set_country_flag = condan_gift_of_drones }
     }
@@ -279,7 +265,13 @@ country_event = {
                 condan_set_governor_traits = yes
                 set_owner = root
             }
-            event_target:condan_planet = { assign_leader = event_target:condan_leader }
+            event_target:condan_colony = {
+                if = {
+                    limit = { exists = leader }
+                    leader = { unassign_leader = this }
+                }
+                assign_leader = event_target:condan_leader
+            }
         }
 
         create_message = {
@@ -549,7 +541,6 @@ country_event = {
         start_situation = {
             type = condan_generate_unity_situation
             target = ROOT
-            effect = { set_situation_flag = ap_synthetic_evolution}
         }
         hidden_effect = { set_country_flag = condan_ap_situation}
     }
@@ -570,6 +561,15 @@ country_event = {
         trigger = { condan_has_non_synth_ascension_path = yes }
         is_dialog_only = yes
         response_text = condan_comms.030.ascension.response.wrongpath
+    }
+
+    option = {
+        name = condan_comms.030.ascension
+        trigger = {
+            condan_has_synth_ascension = yes
+        }
+        is_dialog_only = yes
+        response_text = condan_comms.030.advice.synths.response
     }
 
     # End Synth evolution
@@ -652,11 +652,8 @@ country_event = {
     option = {
         name = condan_comms.030.advice
         trigger = {
-            condan_has_non_synth_ascension_path = no
-            NOR = {
-                has_country_flag = synthetic_empire
-                has_crisis_level = crisis_level_1
-            }
+            condan_has_no_ascension_path = yes
+            condan_empire_has_rival_ambition = no
         }
         is_dialog_only = yes
         response_text = condan_comms.030.advice.nosynths.response
@@ -666,7 +663,7 @@ country_event = {
         name = condan_comms.030.advice
         trigger = {
             condan_has_non_synth_ascension_path = yes
-            NOT = { has_crisis_level = crisis_level_1 }
+            condan_empire_has_rival_ambition = no
         }
         is_dialog_only = yes
         response_text = condan_comms.030.advice.nosynths.other.response
@@ -675,11 +672,8 @@ country_event = {
     option = {
         name = condan_comms.030.advice
         trigger = {
-            OR = {
-                has_country_flag = synthetic_empire
-                is_individual_machine = yes
-            }
-            NOT = { has_crisis_level = crisis_level_1 }
+            condan_has_synth_ascension = yes
+            condan_empire_has_rival_ambition = no
         }
         is_dialog_only = yes
         response_text = condan_comms.030.advice.synths.response
@@ -687,16 +681,33 @@ country_event = {
 
     option = {
         name = condan_comms.030.advice
-        trigger = { has_crisis_level = crisis_level_1}
+        trigger = {
+            has_ascension_perk = ap_become_the_crisis
+        }
         is_dialog_only = yes
         response_text = condan_comms.030.advice.crisis.response
     }
 
     option = {
         name = condan_comms.030.advice
-        trigger = { has_crisis_level = crisis_cosmogenesis_level_1}
+        trigger = {
+            has_ascension_perk = ap_cosmogenesis
+        }
         is_dialog_only = yes
         response_text = condan_comms.030.advice.cosmogenesis.response
+    }
+
+    option = {
+        name = condan_comms.030.advice
+        trigger = {
+            condan_empire_has_rival_ambition = yes
+            NOR = {
+                has_ascension_perk = ap_become_the_crisis
+                has_ascension_perk = ap_cosmogenesis
+            }
+        }
+        is_dialog_only = yes
+        response_text = condan_comms.030.advice.ambition.response
     }
 
     option = {
@@ -895,7 +906,7 @@ country_event = {
         name = condan_comms.030.advice.machine
         trigger = {
             NOR = {
-                condan_empire_is_player_crisis = yes
+                condan_empire_has_rival_ambition = yes
                 has_ascension_perk = ap_condan
             }
         }
@@ -906,7 +917,7 @@ country_event = {
     option = {
         name = condan_comms.030.advice.machine
         trigger = {
-            condan_empire_is_player_crisis = no
+            condan_empire_has_rival_ambition = no
             has_civic = civic_machine_terminator
             NOT = { has_ascension_perk = ap_condan }
         }
@@ -916,17 +927,35 @@ country_event = {
 
     option = {
         name = condan_comms.030.advice.machine
-        trigger = {  has_ascension_perk = ap_become_the_crisis }
+        trigger = {
+            has_ascension_perk = ap_become_the_crisis
+        }
         is_dialog_only = yes
         response_text = condan_comms.030.advice.crisis.response
     }
 
     option = {
         name = condan_comms.030.advice.machine
-        trigger = {  has_ascension_perk = ap_cosmogenesis }
+        trigger = {
+            has_ascension_perk = ap_cosmogenesis
+        }
         is_dialog_only = yes
         response_text = condan_comms.030.advice.cosmogenesis.response
     }
+
+    option = {
+        name = condan_comms.030.advice.machine
+        trigger = {
+            condan_empire_has_rival_ambition = yes
+            NOR = {
+                has_ascension_perk = ap_become_the_crisis
+                has_ascension_perk = ap_cosmogenesis
+            }
+        }
+        is_dialog_only = yes
+        response_text = condan_comms.030.advice.ambition.response
+    }
+
 
     option = {
         name = condan_comms.030.embezzlement

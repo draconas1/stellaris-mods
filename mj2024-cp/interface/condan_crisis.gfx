@@ -158,4 +158,23 @@ spriteTypes = {
         horizontal = no
         flipdirection = yes
     }
+
+    # vanilla textures
+    spriteType = {
+        name = "GFX_condan_path_level_boxes"
+        texturefile = "gfx/interface/crisis/Crisis_LevelBoxes.dds"
+        noOfFrames = 2
+    }
+    spriteType = {
+        name = "GFX_condan_path_levels_frame"
+        texturefile = "gfx/interface/crisis/Crisis_Levels_frame.dds"
+    }
+    spriteType = {
+        name = "GFX_condan_path_title_box"
+        texturefile = "gfx/interface/crisis/Crisis_Title2.dds"
+    }
+    spriteType = {
+        name = "GFX_condan_path_bg"
+        texturefile = "gfx/interface/crisis/CrisisBG.dds"
+    }
 }

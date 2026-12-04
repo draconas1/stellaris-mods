@@ -1,0 +1,8 @@
+# Contingency Core 1A6F additions to the overridden vanilla factions
+
+modifier = {
+	factor = 0.75
+	has_global_flag = condan_in_play
+	exists = owner
+	owner = { any_owned_leader = { has_leader_flag = condan } }
+}

@@ -354,6 +354,8 @@ carrier_event = {
                 }
             }
             remove_modifier = condan_leader_trapped
+            # first point we can guarantee the planet has a colony
+            colony = { save_global_event_target_as = condan_colony }
             owner = {
                 country_event = { id = condan_comms.020 }
             }
@@ -870,7 +872,7 @@ country_event = {
         has_global_flag = condan_in_play
         has_country_flag = condan_country_limited
         exists = event_target:condan_planet
-        FROMFROM = { is_same_value = event_target:condan_planet }
+        FROMFROM = { planet = { is_same_value = event_target:condan_planet } }
     }
 
     immediate = {
@@ -884,12 +886,14 @@ country_event = {
             # can't touch those, because vanilla, but there is an event purger
 
             every_owned_pop_group = {
+                limit = { NOT = { has_pop_group_flag = event_purge } }
                 save_event_target_as = source_pop_group
                 prev = {
                     create_pop_group = {
                         pop_group = event_target:source_pop_group
                         species = event_target:source_pop_group
                         category = purge
+                        size = 0 # empty group, filled by the transfer below
                         effect = {
                             set_pop_group_flag = event_purge
                             transfer_pop_amount = {
@@ -969,9 +973,7 @@ carrier_event = {
 
     trigger = {
         has_global_flag = condan_in_play
-        fromfrom = {
-            pop_group_size > 1	# Last Pop is still alive when this event is fired
-        }
+        pop_amount <= 100 # whole colony down to its last month of purging
         exists = controller
         controller = { has_country_flag = condan_country_limited }
     }
@@ -981,7 +983,7 @@ carrier_event = {
         remove_planet_flag = condan_won
         clear_planet_purge_type = yes
 
-        create_pop = { species = event_target:condan_bot }
+        create_pop_group = { species = event_target:condan_bot ethos = { ethic = ethic_gestalt_consciousness } size = 100 }
         condan_secure_planet = yes
         condan_secure_system = yes
         set_planet_flag = condan_purged
@@ -1044,7 +1046,7 @@ country_event = {
     trigger = {
         has_global_flag = condan_in_play
         FROM = { has_country_flag = condan_country_limited }
-        FROM = { has_planet_flag = condan_planet }
+        FROMFROM = { has_planet_flag = condan_planet }
     }
 
     immediate = {
@@ -1272,16 +1274,18 @@ carrier_event = {
                         pop_amount < 2000
                     }
                 }
-                generate_start_buildings_and_districts = yes
-                generate_start_pops = yes
-                carrier_event = { id = game_start.20 } # advanced colony home planet blockers
+                colony = {
+                    generate_start_buildings_and_districts = yes
+                    generate_start_pops = yes
+                    colony_event = { id = game_start.20 } # advanced colony home planet blockers
+                }
 
                 add_district_and_planet_size_if_needed_effect = { district = district_nexus }
                 add_district_and_planet_size_if_needed_effect = { district = district_nexus }
-                add_district_and_planet_size_if_needed_effect = { district = district_generator_uncapped }
-                add_district_and_planet_size_if_needed_effect = { district = district_generator_uncapped }
-                add_district_and_planet_size_if_needed_effect = { district = district_mining_uncapped }
-                add_district_and_planet_size_if_needed_effect = { district = district_mining_uncapped }
+                add_district_and_planet_size_if_needed_effect = { district = district_generator }
+                add_district_and_planet_size_if_needed_effect = { district = district_generator }
+                add_district_and_planet_size_if_needed_effect = { district = district_mining }
+                add_district_and_planet_size_if_needed_effect = { district = district_mining }
                 add_district_and_planet_size_if_needed_effect = { district = district_nexus }
                 add_district_and_planet_size_if_needed_effect = { district = district_nexus }
                 add_district_and_planet_size_if_needed_effect = { district = district_nexus }
@@ -1291,7 +1295,7 @@ carrier_event = {
                 }
                 add_building = building_foundry_1
 
-                carrier_event = { id = game_start.23 } # advanced colony home planet pops
+                colony = { colony_event = { id = game_start.23 } } # advanced colony home planet pops
             }
         }
 
@@ -2342,41 +2346,41 @@ country_event = {
     id = condan_events.202
     hide_window = yes
     is_triggered_only = yes
+    # This = lead attacker, From = colony owner, FromFrom = colony
     trigger = {
         # has_global_flag = condan_in_play # left off to ensure they can always be destroyed
         FromFrom = { has_planet_flag = condan_automated_factory }
     }
     immediate = {
+        create_message = {
+            type = CONDAN_PLANET_DESTROYED
+            localization = CONDAN_PLANET_DESTROYED_MESSAGE_invasion
+            days = 20
+            target = FromFrom.planet
+            variable = {
+                type = name
+                localization = PLANET
+                scope = FromFrom.planet
+            }
+        }
+        From = {
+            create_message = {
+                type = CONDAN_PLANET_DESTROYED
+                localization = CONDAN_PLANET_DESTROYED_MESSAGE_invasion
+                days = 20
+                target = FromFrom.planet
+                variable = {
+                    type = name
+                    localization = PLANET
+                    scope = FromFrom.planet
+                }
+            }
+        }
         FromFrom = {
-            every_planet_army = {
-                kill_leader = { show_notification = yes }
-                remove_army = yes
-            }
-            change_pc = pc_machine_broken
-            add_deposit = d_living_metal_deposit
-            add_deposit = d_minerals_10
-            add_deposit = d_alloys_5
-        }
-        create_message = {
-            type = CONDAN_PLANET_DESTROYED
-            localization = CONDAN_PLANET_DESTROYED_MESSAGE_invasion
-            days = 20
-            target = this
-            variable = {
-                type = name
-                localization = PLANET
-                scope = FromFrom
-            }
-        }
-        create_message = {
-            type = CONDAN_PLANET_DESTROYED
-            localization = CONDAN_PLANET_DESTROYED_MESSAGE_invasion
-            days = 20
-            target = From
-            variable = {
-                type = name
-                localization = PLANET
-                scope = FromFrom
+            planet = {
+                remove_planet_flag = condan_automated_factory
+                # delayed a day: this fires before the controller is switched
+                carrier_event = { id = condan_events.205 days = 1 }
             }
         }
     }
@@ -2391,45 +2395,52 @@ carrier_event = {
     hide_window = yes
     is_triggered_only = yes
 
+    # This = planet, From = bombarder
     trigger = {
         #has_global_flag = condan_in_play # left off to ensure they can always be destroyed
         has_planet_flag = condan_automated_factory
         planet_devastation >= 100
+        exists = owner
     }
     immediate = {
-        create_message = {
-            type = CONDAN_PLANET_DESTROYED
-            localization = CONDAN_PLANET_DESTROYED_MESSAGE_bombardment
-            days = 20
-            target = From
-            variable = {
-                type = name
-                localization = PLANET
-                scope = this
+        # messages first, there is no owner once the colony is gone
+        From = {
+            create_message = {
+                type = CONDAN_PLANET_DESTROYED
+                localization = CONDAN_PLANET_DESTROYED_MESSAGE_bombardment
+                days = 20
+                target = root
+                variable = {
+                    type = name
+                    localization = PLANET
+                    scope = root
+                }
             }
         }
-        create_message = {
-            type = CONDAN_PLANET_DESTROYED
-            localization = CONDAN_PLANET_DESTROYED_MESSAGE_bombardment
-            days = 20
-            target = owner
-            variable = {
-                type = name
-                localization = PLANET
-                scope = this
+        owner = {
+            create_message = {
+                type = CONDAN_PLANET_DESTROYED
+                localization = CONDAN_PLANET_DESTROYED_MESSAGE_bombardment
+                days = 20
+                target = root
+                variable = {
+                    type = name
+                    localization = PLANET
+                    scope = root
+                }
             }
         }
-        every_planet_army = {
-            kill_leader = { show_notification = yes }
-            remove_army = yes
-        }
-
-        change_pc = pc_machine_broken
-        add_deposit = d_living_metal_deposit
-        add_deposit = d_minerals_10
-        add_deposit = d_alloys_5
-        remove_planet_flag = condan_automated_factory
+        condan_explode_automated_world = yes
     }
+}
+
+# automated world invaded, delayed destruction from condan_events.202
+carrier_event = {
+    id = condan_events.205
+    hide_window = yes
+    is_triggered_only = yes
+
+    immediate = { condan_explode_automated_world = yes }
 }
 
 # start automated planet situation
@@ -2599,6 +2610,59 @@ country_event = {
             limit = { is_condan_empire = yes }
             set_timed_country_flag = { flag = condan_won_the_game days = 2 }
             country_event = { id = condan_comms.130 }
+        }
+    }
+}
+
+# automated world hit by a colossus weapon
+# This = planet, From = fleet that fired
+carrier_event = {
+    id = condan_events.206
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = { has_planet_flag = condan_automated_factory }
+
+    # delayed a day so vanilla has finished doing whatever the weapon does to the planet
+    immediate = { carrier_event = { id = condan_events.207 days = 1 } }
+}
+
+carrier_event = {
+    id = condan_events.207
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = { has_planet_flag = condan_automated_factory }
+
+    immediate = {
+        # weapons that leave the machine world intact still wreck it
+        if = {
+            limit = { is_planet_class = pc_machine }
+            condan_explode_automated_world = yes
+        }
+        # otherwise the planet is already something else, so just tidy up
+        else = {
+            remove_planet_flag = condan_automated_factory
+            condan_remove_sterilization_hub = yes
+        }
+    }
+}
+
+# star system destroyed, taking any automated worlds in it
+# This = system, From = destroyer (optional)
+system_event = {
+    id = condan_events.208
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = { any_system_planet = { has_planet_flag = condan_automated_factory } }
+
+    # vanilla wrecks the planets and colonies itself, this is only bookkeeping
+    immediate = {
+        every_system_planet = {
+            limit = { has_planet_flag = condan_automated_factory }
+            remove_planet_flag = condan_automated_factory
+            condan_remove_sterilization_hub = yes
         }
     }
 }

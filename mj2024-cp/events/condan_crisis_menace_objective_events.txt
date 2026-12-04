@@ -32,9 +32,12 @@ country_event = {
 	immediate = {
 		if = {
 			limit = {
-				is_country_type = fallen_empire
-				is_country_type = awakened_fallen_empire
-				is_player_crisis = yes
+				OR = {
+					is_country_type = fallen_empire
+					is_country_type = awakened_fallen_empire
+					is_player_crisis = yes
+					has_defender_of_the_galaxy_ap = yes
+				}
 			}
 			event_target:condan_owner = { complete_crisis_objective = crisobj_condan_destroy_crisis_empires }
 		}
@@ -80,6 +83,11 @@ country_event = {
 					OR = {
 						is_ship_size = star_eater
 						is_ship_size = monadic_qerr
+						is_ship_size = behemoth_01
+						is_ship_size = behemoth_02
+						is_ship_size = behemoth_03
+						is_ship_size = behemoth_04
+						is_ship_size = starfire_cannon
 					}
 				}
 			}
@@ -95,6 +103,14 @@ country_event = {
 						is_ship_size = cosmo_crisis_destroyer
 						is_ship_size = cosmo_crisis_battlecruiser
 						is_ship_size = cosmo_crisis_titan
+						is_ship_size = cosmo_crisis_mauler
+						is_ship_size = cosmo_crisis_weaver
+						is_ship_size = cosmo_crisis_harbinger
+						is_ship_size = cosmo_crisis_stinger
+						is_ship_size = ember_cruiser
+						is_ship_size = ember_battleship
+						is_ship_size = entropy_conduit
+						is_ship_size = paladin_ship
 						is_ship_size = small_ship_fallen_empire
 						is_ship_size = large_ship_fallen_empire
 						is_ship_size = massive_ship_fallen_empire
@@ -167,15 +183,19 @@ carrier_event = {
 	}
 
 	immediate = {
-		from = {
-			complete_crisis_objective = crisobj_condan_purge_pops
+		# once per 100 pops purged, as vanilla crisis.4030
+		while = {
+			count = value:per_100_local_pop_amount
+			from = {
+				complete_crisis_objective = crisobj_condan_purge_pops
+			}
 		}
 	}
 }
 
 
 # Menace Objective - Destroy Worlds
-# Fired from on_destroy_planet_with_PLANET_KILLER_CRACKER
+# Fired from the on_destroy_planet_with_PLANET_KILLER_* on_actions
 carrier_event = {
 	id = condan_crisis.5015
 	hide_window = yes

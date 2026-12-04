@@ -3,18 +3,6 @@
 # Contributors: Draconas
 
 message_type = {
-	key = "CONDAN_GET_TECH"
-	icon = "GFX_message_pending_insight_tech"
-	icon_frame = 1
-
-	name = "CONDAN_GET_TECH_MESSAGE"
-	sound = "notification"
-	ping = "ping_notification_green"
-}
-
-
-
-message_type = {
 	key = "CONDAN_FLEET_READY"
 	icon = "GFX_message_fleet_detected"
 	icon_frame = 1

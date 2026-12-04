@@ -121,8 +121,9 @@ d_condan_individualist_enclaves = {
             root = {
                 while = {
                     count = value:num_synth_opposition
-                    create_pop = {
+                    create_pop_group = {
                         species = event_target:synthspecies@root.owner
+                        size = 100
                     }
                 }
             }

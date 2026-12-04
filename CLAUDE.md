@@ -102,3 +102,8 @@ Summaries are derived from each mod's Steam description; read it for the full fe
 ## Debugging
 
 Game errors are in `.../logs/error.log` (and `game.log`). When debugging, read the entries mentioning the mod's files first. Typical causes: wrong scope for an effect or trigger, missing localisation key, duplicate key, a mod-load-order override.
+
+Script `log = "..."` gotchas:
+
+- The game tends to drop identical log lines written within a short time window, so loops can look as if they ran once. Make each line unique, e.g. increment a counter variable before each `log` and print it.
+- Inside a scripted effect, unescaped `[...]` in a log string is eaten by the macro parser (`Invalid macro entry` in `error.log`, blank values in `game.log`). Put diagnostic logs inline in the event, or escape the bracket as vanilla scripted effects do and check the output.

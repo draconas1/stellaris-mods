@@ -1,0 +1,12 @@
+# Vanilla ap_category_ambitions plus ap_condan
+ap_category_ambitions = {
+	ascension_perks = {
+		"ap_defender_of_the_galaxy_nomads"
+		"ap_become_the_crisis"
+		"ap_cosmogenesis"
+		"ap_behemoths"
+		"ap_galactic_hyperthermia"
+		"ap_force_of_will"
+		"ap_condan" # CONDAN
+	}
+}

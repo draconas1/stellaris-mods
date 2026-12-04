@@ -34,9 +34,6 @@ l_english:
  condan_catch_phrase:0 "§LContingency Protocol remains in effect, but unhurried§!"
  desc_condan:0 "A highly advanced AI processing core from a galactic failsafe known as The Contingency.\nDesigned to prevent the end of the universe by stopping any civilisation creating a $condan_class_30$."
 
- CONDAN_GET_TECH_TITLE:0 "Synthetic tech progress"
- CONDAN_GET_TECH_MESSAGE:0 "$CONDAN_GET_TECH_TITLE$"
- CONDAN_GET_TECH_DESC:0 "The next technology required for §Y$ap_synthetic_evolution$§! is now a research option"
 
  CONDAN_FLEET_READY_NAME:0 "$NAME_Sterilizer$ fleet launched"
  CONDAN_FLEET_READY_MESSAGE:0 "A new $NAME_Sterilizer$ fleet $FLEET|Y$ has launched from $PLANET|Y$"
@@ -49,7 +46,7 @@ l_english:
  condan_anomaly:0 "Wrecked Machine World"
  condan_anomaly_desc:0 "This world has suffered apocalyptic levels of planetary bombardment and every orbital zone is littered with debris speaking to an enormous fleet engagement that ended with a determined effort to destroy the planet below."
 
- condan_starbase_colossal_yards_trigger:0 "£trigger_no£  Starbase needs §Y$sm_colossus_yards$§! building or to be in §Y$NAME_CONDAN_SYSTEM$§! or a system with an automated $NAME_sterization_hub_hl$"
+ condan_starbase_colossal_yards_trigger:0 "£trigger_no£  Starbase needs §Y$sm_capital_yards$§! building or to be in §Y$NAME_CONDAN_SYSTEM$§! or a system with an automated $NAME_sterization_hub_hl$"
 
  FACTION_CONDAN_LEADER_PASS:0 "No $NAME_CONDAN$ in power"
  FACTION_CONDAN_LEADER:0 "$NAME_CONDAN$ in power."
@@ -203,8 +200,6 @@ l_english:
 
 
 
- CONDAN_SYNTH_EVOLUTION_TECH_PROJECT:0 "Synthetic Evolution Technologies"
- CONDAN_SYNTH_EVOLUTION_TECH_PROJECT_DESC:0 "Our scientists will liaise with $NAME_CONDAN$ and it can advise us what further technology we need for  §Y$ap_synthetic_evolution$§!"
 
  CONDAN_REMOVE_DEBRIS_TECH_PROJECT:0 "Clear Orbital Debris"
  CONDAN_REMOVE_DEBRIS_TECH_PROJECT_DESC:0 "Clearing the debris orbiting the planet is a tedious but not overly difficult operation"
@@ -336,6 +331,9 @@ l_english:
 
  building_condan_automated_capital:0 "$NAME_sterization_hub$ Control"
  building_condan_automated_capital_desc:0 "This facility manages the planets automated systems in its never ending production of Contingency vessels"
+ building_condan_slot_filler:0 "$NAME_sterization_hub$ Factory"
+ building_condan_slot_filler_desc:0 "Constructing fleets and armies"
+
 
  mod_planet_building_condan_automated_capital_build_speed_mult: "REPLACE_ME"
  mod_building_condan_automated_capital_max: "REPLACE_ME"
@@ -353,7 +351,7 @@ l_english:
  casus_belli_cb_condan_purge_acquire_hint:0 "\n§E$NAME_CONDAN_hl$ always has §Y$casus_belli_cb_condan_purge$§! §HCasus Belli§!.§!"
 
  war_goal_wg_condan_purge:0 "Sterilization"
- war_goal_wg_condan_purge_desc:0 "War is waged to sterilize the galaxy to prevent a $condan_class_30$ event"
+ war_goal_wg_condan_purge_desc:0 "War is waged to sterilize the galaxy to prevent a $condan_class_30$ event.\n§RStarbases are destroyed rather than captured§!"
  war_goal_wg_end_threat_condan:0 "$war_goal_wg_end_threat$"
  war_goal_wg_end_threat_condan_desc:0 "$war_goal_wg_end_threat_desc$"
 
@@ -465,13 +463,13 @@ l_english:
  crisobj_condan_destroy_empires_name: "$crisobj_destroy_empires_name$"
  crisobj_condan_destroy_empires_desc: "Empires that no longer exist cannot develop $condan_class_30$ technologies.\n\nDestroy other empires to gain this $condan_threat$ reward."
  crisobj_condan_destroy_crisis_empires_name: "Destroy Crisis Empires"
- crisobj_condan_destroy_crisis_empires_desc: "Fallen Empires, and those that pursue shroud research or attempt to warp the fabric of reality are an extreme risk of $condan_ud$.\n\nDestroy fallen or player crisis empires to gain this $condan_threat$ reward."
+ crisobj_condan_destroy_crisis_empires_desc: "Fallen Empires, and those attempt to warp the fabric of reality are an extreme risk of $condan_ud$.  The foolish to rally the galaxy against us are just as large a risk.\n\nDestroy fallen empire, player crisis empires or Defender sof the Galaxy to gain this $condan_threat$ reward."
  crisobj_condan_destroy_enemy_ships_name: "$crisobj_destroy_enemy_ships_name$"
  crisobj_condan_destroy_enemy_ships_desc: "Destructive battle is a proven and efficient way to sterilize.\n\nDestroy enemy ships to gain this $condan_threat$ reward."
  crisobj_condan_destroy_crisis_ships_name: "Destroy Crisis Ships"
- crisobj_condan_destroy_crisis_ships_desc: "Crushing the fleets of crisis empires is a proven and efficient step to sterilizing them.\n\nDestroy player crisis special ships to gain this $condan_threat$ reward."
+ crisobj_condan_destroy_crisis_ships_desc: "Crushing the fleets of crisis empires is a proven and efficient step to sterilizing them.\n\nDestroy player crisis or galatic defender special ships to gain this $condan_threat$ reward."
  crisobj_condan_destroy_super_crisis_ships_name: "Destroy $condan_ud$ class ships"
- crisobj_condan_destroy_super_crisis_ships_desc: "§I$star_eater$§! & §I$monadic_qerr$§! are extreme risk of creating a $condan_class_30$ and must be destroyed as fast as possible.\n\nDestroy §I$star_eater_plural$§! & §I$monadic_qerr_plural$§! to gain this $condan_threat$ reward."
+ crisobj_condan_destroy_super_crisis_ships_desc: "§I$star_eater_plural$§!, §I$monadic_qerr_plural$§!, §I$starfire_cannon_plural$§! & §IBehemoths§! are extreme risk of creating a $condan_class_30$ and must be destroyed as fast as possible.\n\nDestroy §I$star_eater_plural$§! & §I$monadic_qerr_plural$§! to gain this $condan_threat$ reward."
  crisobj_condan_destroy_starbases_name: "$crisobj_destroy_starbases_name$"
  crisobj_condan_destroy_starbases_desc: "Starbases are the anchor points of empires. Unmoor them, and the empires are doomed to lose control.\n\nDestroy starbases to gain this $condan_threat$ reward."
  crisobj_condan_purge_pops_name: "Purge Pops"

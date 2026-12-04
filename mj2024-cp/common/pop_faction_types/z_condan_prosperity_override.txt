@@ -1,43 +1,46 @@
+# Override of vanilla common/pop_faction_types/00_prosperity.txt, synced against 4.6.1
+# Only changes are the two lines marked CONDAN
+
 ##############################
 # Peaceful Prosperity Faction
 ##############################
 
 prosperity = {
-	election_header = "GFX_faction_header_yellow"
 	guiding_ethic = ethic_pacifist
-	visual_ethic = "prosperity_visual_ethics"
+	swappable_data = {
+		default = {
+			visual_ethic = prosperity_visual_ethics
+		}
+		swap_type = {
+			trigger = { is_faction_fanatic = yes }
+			visual_ethic = ethic_fanatic_pacifist_texticon
+		}
+	}
+
+	inline_script = {
+		script = pop_faction_types/ideological_swap
+		ETHIC = pacifist
+	}
 
 	unique = yes
 	support_multiplier = 1
 
 	is_potential = {
 		is_faction_allowed = yes
+		NOT = { has_country_flag = suppressed_prosperity_destroyed }
 	}
 
-	parameters = {
-		empire = {
-			type = country
-			valid_objects = {
-				is_same_value = root
-			}
-		}
+	valid = {
+		is_faction_valid = yes
+		is_ideology_leftover_faction = no
 	}
 
 	resources = {
 		category = pop_factions
-		inline_script = pop_faction_types/shared_unity_production
-		produces = {
-			trigger = {
-				owner = {
-					OR = {
-						has_civic = civic_crowdsourcing
-						has_civic = civic_corporate_crowdsourcing
-					}
-				}
-			}
-			engineering_research = @faction_major_output
-			physics_research = @faction_minor_output
-			mult = @crowdsourcing_multiplier
+		inline_script = {
+			script = pop_faction_types/resources/unity_trade_research
+			MAJOR_TECH = engineering
+			MINOR_TECH = physics
 		}
 	}
 
@@ -46,10 +49,7 @@ prosperity = {
 		produces = {
 			trigger = {
 				owner = {
-					NOR = {
-						has_civic = civic_crowdsourcing
-						has_civic = civic_corporate_crowdsourcing
-					}
+					is_crowdsourcing_empire = no
 				}
 			}
 			energy = @faction_base_output
@@ -58,10 +58,7 @@ prosperity = {
 		produces = {
 			trigger = {
 				owner = {
-					OR = {
-						has_civic = civic_crowdsourcing
-						has_civic = civic_corporate_crowdsourcing
-					}
+					is_crowdsourcing_empire = yes
 				}
 			}
 			engineering_research = @faction_major_output
@@ -76,47 +73,50 @@ prosperity = {
 	}
 
 	can_join_faction = {
-		is_shackled_robot = no
-		can_think = yes
+		inline_script = pop_faction_types/can_join_faction/base
+	}
+
+	pop_attraction_tag = {
+		desc = POP_ATTRACTION_XENOPHILE_POS
+		trigger = {
+			NOT = { exists = ideology }
+			owner? = {
+				is_xenophile = yes
+			}
+		}
+	}
+	pop_attraction_tag = {
+		desc = POP_ATTRACTION_CITIZENSHIP_POS
+		trigger = {
+			NOT = { exists = ideology }
+			owner? = {
+				any_owned_pop_group = {
+					has_citizenship_rights = no
+				}
+			}
+		}
 	}
 
 	attraction = {
 		base = 100
 
+		# CONDAN
+		inline_script = condan_faction_attraction
+
+		inline_script = pop_faction_types/attraction/ideological_attraction
+		inline_script = pop_faction_types/attraction/leader_attraction
+
 		modifier = {
-			factor = 0.75
-			has_global_flag = condan_in_play
-			exists = owner
-			owner = { any_owned_leader = { has_leader_flag = condan } }
+			factor = 1.25
+			desc = OWNER_IS_XENOPHILE
+			NOT = { from? = { exists = ideology } }
+			owner? = { is_xenophile = yes }
 		}
 
 		modifier = {
 			factor = 1.25
-			exists = from
-			from = {
-				exists = leader
-				leader = { is_ruler = yes }
-			}
-		}
-
-		modifier = {
-			factor = 0.75
-			exists = from
-			from = {
-				NOT = { exists = leader }
-			}
-		}
-
-		modifier = {
-			factor = 1.5
-
-			is_pacifist = yes
-		}
-
-		# Should really check for citizenship instead
-		modifier = {
-			factor = 1.25
-			NOT = { is_same_species = owner_species }
+			NOT = { from? = { exists = ideology } }
+			has_citizenship_rights = no
 		}
 	}
 
@@ -137,654 +137,53 @@ prosperity = {
 		}
 	}
 
-	# DEMAND: Faction Outraged (by a GalCom Resolution)
-	inline_script = {
-		script = pop_faction_types/demand_faction_outraged
-		FLAG = galcom_resolution_passed_anti_prosperity
-	}
-
-	# DEMAND: Faction Pleased (by a GalCom Resolution)
-	inline_script = {
-		script = pop_faction_types/demand_faction_pleased
-		FLAG = galcom_resolution_passed_pro_prosperity
-	}
-
-	demand = {
-		title = "FACTION_CONDAN_LEADER_PASS"
-		unfulfilled_title = "FACTION_CONDAN_LEADER"
-		desc = "FACTION_CONDAN_LEADER_DESC"
-
-		unfulfilled_effect = -5
-		fulfilled_effect = 0.001
-
-		potential = {
-			has_global_flag = condan_in_play
-			exists = owner
-			owner = { is_condan_empire = yes }
-		}
-
-		trigger = {
-			NOT = {
-				owner = {
-					any_owned_leader = {
-						is_councilor = no
-						is_ruler = no
-						has_leader_flag = condan
-					}
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "FACTION_CONDAN_COUNCILOR_PASS"
-		unfulfilled_title = "FACTION_CONDAN_COUNCILOR"
-		desc = "FACTION_CONDAN_COUNCILOR_DESC"
-
-		unfulfilled_effect = -10
-		fulfilled_effect = 0.001
-
-		potential = {
-			has_global_flag = condan_in_play
-			exists = owner
-			owner = { is_condan_empire = yes }
-		}
-
-		trigger = {
-			NOT = {
-				owner = {
-					any_owned_leader = {
-						is_councilor = yes
-						is_ruler = no
-						has_leader_flag = condan
-					}
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "FACTION_CONDAN_RULER_PASS"
-		unfulfilled_title = "FACTION_CONDAN_RULER"
-		desc = "FACTION_CONDAN_RULER_DESC"
-
-		unfulfilled_effect = -20
-		fulfilled_effect = 0.001
-
-		potential = {
-			has_global_flag = condan_in_play
-			exists = owner
-			owner = { is_condan_empire = yes }
-		}
-
-		trigger = {
-			NOT = {
-				owner = {
-					any_owned_leader = {
-						is_ruler = yes
-						has_leader_flag = condan
-					}
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_LIQUIDITY"
-		unfulfilled_title = "PROSPERITY_NO_LIQUIDITY"
-		desc = "PROSPERITY_LIQUIDITY_DESC"
-
-		fulfilled_effect = 10
-		unfulfilled_effect = -0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				num_owned_planets >= 3
-			}
-		}
-
-		trigger = {
-			owner = { resource_stockpile_compare = { resource = energy value >= 5000 } }
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_PHILOSOPHY"
-		unfulfilled_title = "PROSPERITY_NO_PHILOSOPHY"
-		desc = "PROSPERITY_PHILOSOPHY_DESC"
-
-		fulfilled_effect = 10
-		unfulfilled_effect = -10
-
-		potential = {
-			exists = owner
-			owner = {
-				any_relation = {
-					has_communications = root.owner
-					is_country_type = default
-					NOT = { exists = overlord }
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				has_policy_flag = no_wars
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_PEACE"
-		unfulfilled_title = "PROSPERITY_NO_PEACE"
-		desc = "PROSPERITY_PEACE_DESC"
-
-		fulfilled_effect = 5
-		unfulfilled_effect = -10
-
-		potential = {
-			exists = owner
-		}
-
-		trigger = {
-			owner = {
-				is_at_war = no
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_NOT_AGGRESSOR"
-		unfulfilled_title = "PROSPERITY_AGGRESSOR"
-		desc = "PROSPERITY_NOT_AGGRESSOR_DESC"
-
-		unfulfilled_effect = -30
-		fulfilled_effect = 0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				num_communications > 2
-			}
-		}
-
-		trigger = {
-			owner = {
-				NOR = {
-					has_country_flag = entered_war_as_attacker
-					any_war = { is_war_participant = { who = prev side = attackers } }
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_PEACEFUL_APPLICATIONS"
-		unfulfilled_title = "PROSPERITY_NO_PEACEFUL_APPLICATIONS"
-		desc = "PROSPERITY_PEACEFUL_APPLICATIONS_DESC"
-
-		fulfilled_effect = 5
-		unfulfilled_effect = -0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				host_has_dlc = "Ancient Relics Story Pack"
-				has_technology = tech_arcane_deciphering
-				OR = {
-					has_modifier = artifact_find_peaceful_application_happy_bios
-					has_modifier = artifact_find_peaceful_application_consumer_goods
-					has_modifier = artifact_find_peaceful_application_amenities
-					has_modifier = artifact_find_peaceful_application_leader_improvement
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				OR = {
-					has_modifier = artifact_find_peaceful_application_happy_bios
-					has_modifier = artifact_find_peaceful_application_consumer_goods
-					has_modifier = artifact_find_peaceful_application_amenities
-					has_modifier = artifact_find_peaceful_application_leader_improvement
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "PROSPERITY_MILITARY_APPLICATIONS"
-		unfulfilled_title = "PROSPERITY_NO_MILITARY_APPLICATIONS"
-		desc = "PROSPERITY_MILITARY_APPLICATIONS_DESC"
-
-		unfulfilled_effect = -5
-		fulfilled_effect = +0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				host_has_dlc = "Ancient Relics Story Pack"
-				has_technology = tech_arcane_deciphering
-				OR = {
-					has_modifier = artifact_find_military_application_army
-					has_modifier = artifact_find_military_application_shield_damage
-					has_modifier = artifact_find_military_application_armor_damage
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				NOR = {
-					has_modifier = artifact_find_military_application_army
-					has_modifier = artifact_find_military_application_shield_damage
-					has_modifier = artifact_find_military_application_armor_damage
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "MERCANTILE_DIPLO_STANCE"
-		unfulfilled_title = "MERCANTILE_DIPLO_STANCE"
-		desc = "MERCANTILE_DIPLO_STANCE_DESC"
-
-		fulfilled_effect = 10
-		unfulfilled_effect = -0.001
-
-		potential = {
-			exists = owner
-			owner = {
-				is_homicidal = no
-				is_country_type = default
-				has_policy_flag = diplo_stance_mercantile
-			}
-		}
-
-		trigger = {
-			owner = {
-				has_policy_flag = diplo_stance_mercantile
-			}
-		}
-	}
-
-	demand = {
-		title = PROSPERITY_FEDERATION
-		unfulfilled_title = PROSPERITY_FEDERATION_NOT_MILITARIST
-		desc = PROSPERITY_FEDERATION_DESC
-
-		unfulfilled_effect = -10
-		fulfilled_effect = 0.001
-
-		potential = {
-			exists = owner.federation
-			owner.federation = { has_federation_type = military_federation }
-		}
-
-		trigger = {
-			OR = {
-				NOT = { exists = owner.federation }
-				owner.federation = {
-					NOT = { has_federation_type = military_federation }
-				}
-			}
-		}
-	}
-
-	demand = {
-		title = "AGGRESSIVE_DIPLO_STANCE"
-		unfulfilled_title = "AGGRESSIVE_DIPLO_STANCE"
-		desc = "AGGRESSIVE_DIPLO_STANCE_DESC"
-
-		fulfilled_effect = 0.001
-		unfulfilled_effect = -10
-
-		potential = {
-			exists = owner
-			owner = {
-				is_homicidal = no
-				is_country_type = default
-				OR = {
-					has_policy_flag = diplo_stance_belligerent
-					has_policy_flag = diplo_stance_supremacist
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				NOR = {
-					has_policy_flag = diplo_stance_belligerent
-					has_policy_flag = diplo_stance_supremacist
-				}
-			}
-		}
-	}
-
-	demand = { # Unplugged: De-Cyberize
-		title = PROSPERITY_UNPLUGGED_DECYBERIZE
-		unfulfilled_title = PROSPERITY_UNPLUGGED_NOT_DECYBERIZE
-		desc = PROSPERITY_UNPLUGGED_DECYBERIZE_DESC
-
-		unfulfilled_effect = -10
-		fulfilled_effect = 5
-
-		potential = {
-			exists = owner
-			owner = {
-				has_origin = origin_unplugged
-				any_situation = {
-					is_situation_type = situation_unplugged_identity
-				}
-			}
-		}
-
-		trigger = {
-			owner = {
-				any_situation = {
-					is_situation_type = situation_unplugged_identity
-					OR = {
-						AND = { # safely in the De-Cyberize stage
-							current_stage = unplugged_identity_stage_1
-							situation_monthly_progress < 0
-						}
-						AND = { # trending towards De-Cyberization and our Approach is aligned
-							situation_monthly_progress < 0.05
-							OR = {
-								current_situation_approach = situation_unplugged_identity_discourage_change
-								current_situation_approach = situation_unplugged_identity_embrace_opinion
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
-	# Faction Demands for Ruler and Council positions.
-	inline_script = {
-		script = "pop_faction_types/global_faction_demands"
-		ETHIC = ethic_pacifist
-		ETHIC_FANATIC = ethic_fanatic_pacifist
-		ETHIC_OPPOSED = ethic_militarist
-	}
-
 	on_create = {
 		pop_faction_event = { id = factions.0 }
+		owner = { remove_country_flag = suppressed_prosperity_destroyed }
 	}
 
 	on_destroy = {
-		if = {
-			limit = {
-				has_modifier = promoted_pacifist
-			}
-			remove_modifier = promoted_pacifist
+		inline_script = {
+			script = pop_faction_types/effect/promote_on_destroy
+			ETHIC = pacifist
 		}
-		if = {
-			limit = {
-				has_modifier = suppressed_pacifist
-			}
-			remove_modifier = suppressed_pacifist
+		inline_script = {
+			script = pop_faction_types/effect/suppress_on_destroy_base
+			ETHIC = pacifist
+			TYPE = prosperity
+		}
+		inline_script = {
+			script = pop_faction_types/effect/suppress_on_destroy_all
+			ETHIC = pacifist
 		}
 	}
 
-	actions = {
-		embrace_faction = {
-			title = "EMBRACE_FACTION"
-			description = "EMBRACE_FACTION_DESC"
+	# Demands
+	# CONDAN
+	inline_script = condan_faction_demands
+	inline_script = {
+		script = pop_faction_types/demands/prosperity
+	}
 
-			cost = {
-				unity = 5000
-			}
-
-			potential = {
-				exists = owner
-				owner = {
-					OR = {
-						is_subject = no
-						NOT = { any_agreement = { agreement_preset = preset_dominion } }
-					}
-				}
-			}
-
-			valid = {
-				custom_tooltip = {
-					fail_text = EMBRACE_FACTION_COOLDOWN
-					parameter:empire = {
-						NOT = { has_modifier = embraced_faction_timer }
-					}
-				}
-				support > 0.20
-				parameter:empire = {
-					NOT = { has_ethic = "ethic_fanatic_pacifist" }
-				}
-			}
-
-			effect = {
-				add_modifier = { modifier = embraced_faction days = 3600 }
-				owner = { set_country_flag = has_embraced_faction }
-				parameter:empire = {
-					shift_ethic = ethic_pacifist
-					hidden_effect = {
-						add_modifier = { modifier = embraced_faction_timer days = 3600 }
-						every_pop_faction = {
-							limit = { NOT = { is_same_value = root } }
-							add_modifier = { modifier = embraced_another_faction days = 3600 }
-						}
-					}
-				}
-				hidden_effect = {
-					save_event_target_as = TargetFaction
-					parameter:empire = {
-						every_relation = {
-							limit = {
-								is_ai = no
-								is_country_type = default
-								has_communications = prev
-								has_intel_level = {
-									who = prev
-									category = government
-									level >= 1
-								}
-							}
-							country_event = { id = factions.2000 }
-						}
-					}
-				}
-			}
-
-			ai_weight = {
-				base = 1
-				modifier = {
-					factor = 0
-					support < 0.50
-					owner = {
-						has_ethic = ethic_pacifist
-					}
-				}
-				modifier = {
-					factor = 0
-					owner = { has_valid_civic = civic_fanatic_purifiers }
-				}
-				modifier = {
-					factor = 0
-					owner = {
-						count_pop_faction = {
-							count < 4
-						}
-					}
-				}
-			}
-		}
-		promote_faction = {
-			title = "PROMOTE_FACTION"
-			description = "PROMOTE_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				parameter:empire = {
-					NOR = {
-						has_modifier = suppressed_pacifist
-						has_modifier = promoted_pacifist
-					}
-				}
-			}
-
-			effect = {
-				owner = { set_country_flag = has_promoted_faction }
-				parameter:empire = {
-					add_modifier = { modifier = promoted_pacifist days = -1 }
-				}
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		cancel_promote_faction = {
-			title = "CANCEL_PROMOTE_FACTION"
-			description = "CANCEL_PROMOTE_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				parameter:empire = {
-					has_modifier = promoted_pacifist
-				}
-			}
-
-			effect = {
-				parameter:empire = {
-					remove_modifier = promoted_pacifist
-				}
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		suppress_faction = {
-			title = "SUPPRESS_FACTION"
-			description = "SUPPRESS_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				parameter:empire = {
-					NOR = {
-						has_modifier = suppressed_pacifist
-						has_modifier = promoted_pacifist
-					}
-				}
-			}
-
-			effect = {
-				add_modifier = { modifier = suppressed_faction days = -1 }
-				parameter:empire = {
-					add_modifier = { modifier = suppressed_pacifist days = -1 }
-				}
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		cancel_suppress_faction = {
-			title = "CANCEL_SUPPRESS_FACTION"
-			description = "CANCEL_SUPPRESS_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				parameter:empire = {
-					has_modifier = suppressed_pacifist
-				}
-			}
-
-			effect = {
-				remove_modifier = suppressed_faction
-				parameter:empire = {
-					remove_modifier = suppressed_pacifist
-				}
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		# Faction Extortion Buttons
-		extort_faction = {
-			title = "EXTORT_FACTION"
-			description = "EXTORT_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				owner = {
-					is_oligarchic_authority = yes
-					has_country_flag = cyber_collectivist
-					NOR = {
-						has_valid_civic = civic_crowdsourcing
-						has_valid_civic = civic_corporate_crowdsourcing
-					}
-				}
-				is_faction_extorted = no
-			}
-
-			effect = {
-				set_faction_extorted = yes
-				custom_tooltip = energy_extortion_tt
-				custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		extort_faction_crowdsourcing = { #Crowdsourcing version
-			title = "EXTORT_FACTION"
-			description = "EXTORT_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				owner = {
-					is_oligarchic_authority = yes
-					has_country_flag = cyber_collectivist
-					OR = {
-						has_valid_civic = civic_crowdsourcing
-						has_valid_civic = civic_corporate_crowdsourcing
-					}
-				}
-				is_faction_extorted = no
-			}
-
-			effect = {
-				set_faction_extorted = yes
-				custom_tooltip = crowdsourced_extortion_tt
-				custom_tooltip = ONLY_ONE_EXTORTED_FACTION_TT
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
-		cancel_extort_faction = {
-			title = "CANCEL_EXTORT_FACTION"
-			description = "CANCEL_EXTORT_FACTION_DESC"
-
-			potential = {
-				exists = owner
-				owner = {
-					is_oligarchic_authority = yes
-					has_country_flag = cyber_collectivist
-				}
-				is_faction_extorted = yes
-			}
-
-			effect = {
-				set_faction_extorted = no
-			}
-
-			ai_weight = {
-				base = 0
-			}
-		}
+	# Actions
+	inline_script = {
+		script = pop_faction_types/actions/advocate_faction
+	}
+	inline_script = {
+		script = pop_faction_types/actions/embrace_faction
+		ETHIC = pacifist
+	}
+	inline_script = {
+		script = pop_faction_types/actions/promote_faction
+		ETHIC = pacifist
+	}
+	inline_script = {
+		script = pop_faction_types/actions/suppress_faction
+		ETHIC = pacifist
+	}
+	inline_script = {
+		script = pop_faction_types/actions/extort_faction_crowdsourcing
+		RESOURCE = energy
+		CROWDSOURCE_TT = crowdsourced_extortion_tt
 	}
 }

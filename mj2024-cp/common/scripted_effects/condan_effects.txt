@@ -55,6 +55,7 @@ create_condan_country = {
         name = NAME_CONDAN
         type = $TYPE$
         name_list = "AI"
+        graphical_culture = "ai_01"
         flag = {
             icon= {
                 category = "special"
@@ -94,6 +95,7 @@ create_condan_hostile_country = {
         ignore_initial_colony_error = yes
         day_zero_contact = no
         name_list = "AI"
+        graphical_culture = "ai_01"
         flag = {
             icon = {
                 category = "special"
@@ -172,12 +174,7 @@ create_condan_friendly_robots = {
         }
     }
 
-    # no loop as the default tooltip doesn't understand loops.
-    create_pop = { species = last_created_species }
-    create_pop = { species = last_created_species }
-    create_pop = { species = last_created_species }
-    create_pop = { species = last_created_species }
-    create_pop = { species = last_created_species }
+    create_pop_group = { species = last_created_species size = 500 }
 }
 
 create_condan_evil_bot = {
@@ -522,7 +519,7 @@ condan_set_controversal_2 = {
 
 #planet scope
 condan_secure_planet = {
-    create_pop = { species = event_target:condan_bot }
+    create_pop_group = { species = event_target:condan_bot ethos = { ethic = ethic_gestalt_consciousness } size = 100 }
     while = {
         count = 3
         create_army = {
@@ -1449,11 +1446,74 @@ condan_setup_automated_planet = {
     clear_blockers = yes
     remove_all_buildings = yes
     add_district = district_city # remove all districts on an empty planet crashes the game in 4.0
+    # strip any specialisations from the city district, slot 0 is the government zone
+    remove_zone = { district = district_city zone_slot = 1 }
+    remove_zone = { district = district_city zone_slot = 2 }
     remove_all_districts = yes
     prevent_anomaly = yes
     set_planet_flag = colony_event
     set_planet_flag = forbid_guillis_planet_modifiers
     add_building = building_condan_automated_capital
+    # building slots cannot be removed, so plug them. Only add while a slot is free, otherwise
+    # add_building creates new zones or districts to make room
+    while = {
+        count = 8
+        if = {
+            limit = { free_building_slots > 0 }
+            add_building = building_condan_slot_filler
+        }
+    }
+}
+
+# planet scope
+condan_explode_automated_world = {
+    remove_planet_flag = condan_automated_factory
+    condan_remove_sterilization_hub = yes
+    every_planet_army = {
+        kill_leader = { show_notification = yes }
+        remove_army = yes
+    }
+    destroy_colony = yes
+    change_pc = pc_machine_broken
+    add_deposit = d_living_metal_deposit
+    add_deposit = d_minerals_10
+    add_deposit = d_alloys_5
+}
+
+# planet scope, does nothing unless the planet is a Sterilization Hub
+condan_remove_sterilization_hub = {
+    if = {
+        limit = { has_planet_flag = condan_sterilization_hub_1 }
+        remove_planet_flag = condan_sterilization_hub_1
+        condan_stand_down_hub = { POI = ai_crisis_poi.1 }
+    }
+    else_if = {
+        limit = { has_planet_flag = condan_sterilization_hub_2 }
+        remove_planet_flag = condan_sterilization_hub_2
+        condan_stand_down_hub = { POI = ai_crisis_poi.2 }
+    }
+    else_if = {
+        limit = { has_planet_flag = condan_sterilization_hub_3 }
+        remove_planet_flag = condan_sterilization_hub_3
+        condan_stand_down_hub = { POI = ai_crisis_poi.3 }
+    }
+    else_if = {
+        limit = { has_planet_flag = condan_sterilization_hub_4 }
+        remove_planet_flag = condan_sterilization_hub_4
+        condan_stand_down_hub = { POI = ai_crisis_poi.4 }
+    }
+}
+
+condan_stand_down_hub = {
+    every_country = {
+        limit = { has_event_chain = "ai_crisis_chain" }
+        remove_point_of_interest = $POI$
+        add_event_chain_counter = {
+            event_chain = "ai_crisis_chain"
+            counter = "active_machine_worlds"
+            amount = -1
+        }
+    }
 }
 
 condan_setup_continency_planet = {
@@ -1464,8 +1524,9 @@ condan_setup_continency_planet = {
     set_owner = event_target:AI_crisis
     set_controller = event_target:AI_crisis
     set_planet_flag = condan_automated_factory
+    set_planet_flag = condan_sterilization_hub_$HUB$
     condan_setup_automated_planet = yes
-    create_pop = { species = event_target:condan_bot }
+    create_pop_group = { species = event_target:condan_bot ethos = { ethic = ethic_gestalt_consciousness } size = 100 }
 
     create_ai_planet_defense = yes
     create_ai_fleet = yes
@@ -1498,6 +1559,56 @@ condan_setup_continency_planet = {
                 }
             }
         }
+    }
+}
+
+# leader scope, ROOT = country with council_level set
+# Tops a newly created node up to 1 + council_level, then adds any situation bonus on top. Never
+# resets the level: picks for levels vanilla granted at creation survive a reset, so re-adding
+# them doubles up. A node already above 1 + council_level keeps its level.
+condan_level_new_gestalt_node = {
+    set_variable = { which = condan_node_levels value = ROOT.council_level }
+    change_variable = { which = condan_node_levels value = 1 }
+    export_trigger_value_to_variable = { variable = condan_node_skill trigger = has_base_skill }
+    subtract_variable = { which = condan_node_levels value = this.condan_node_skill }
+    if = {
+        limit = { check_variable = { which = condan_node_levels value < 0 } }
+        set_variable = { which = condan_node_levels value = 0 }
+    }
+    switch = {
+        trigger = is_councilor_type
+        councilor_gestalt_legion = {
+            if = {
+                limit = { ROOT = { is_variable_set = condan_legion_node_bonus } }
+                change_variable = { which = condan_node_levels value = ROOT.condan_legion_node_bonus }
+                ROOT = { set_variable = { which = condan_legion_node_bonus value = 0 } }
+            }
+        }
+        councilor_gestalt_cognitive = {
+            if = {
+                limit = { ROOT = { is_variable_set = condan_cognitive_node_bonus } }
+                change_variable = { which = condan_node_levels value = ROOT.condan_cognitive_node_bonus }
+                ROOT = { set_variable = { which = condan_cognitive_node_bonus value = 0 } }
+            }
+        }
+        councilor_gestalt_regulatory = {
+            if = {
+                limit = { ROOT = { is_variable_set = condan_regulatory_node_bonus } }
+                change_variable = { which = condan_node_levels value = ROOT.condan_regulatory_node_bonus }
+                ROOT = { set_variable = { which = condan_regulatory_node_bonus value = 0 } }
+            }
+        }
+        councilor_gestalt_growth = {
+            if = {
+                limit = { ROOT = { is_variable_set = condan_growth_node_bonus } }
+                change_variable = { which = condan_node_levels value = ROOT.condan_growth_node_bonus }
+                ROOT = { set_variable = { which = condan_growth_node_bonus value = 0 } }
+            }
+        }
+    }
+    if = {
+        limit = { check_variable = { which = condan_node_levels value > 0 } }
+        add_skill_without_trait_selection = this.condan_node_levels
     }
 }
 

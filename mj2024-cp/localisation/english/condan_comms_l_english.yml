@@ -71,10 +71,9 @@ l_english:
  condan_comms.010.anyhelp.response.machine: "$condan_comms.010.anyhelp.response.base$\n\n§K<<Temporarily Disable Sarcastic Core Size Comparisons>§!\n\nI have located a cache of maintenance drones that I am still connected to, I am connecting them to your network, they should make adequate service drones for the colony"
  condan_comms.010.anyhelp.mustownworld:0 "$NAME_CONDAN$ can only assist if we own §I[event_target:condan_planet.GetName]§!"
 
- condan_comms.010.synths:0 "You mentioned §Y$ap_synthetic_evolution$§! and §Y$ap_condan$§!"
+ condan_comms.010.synths:0 "You mentioned evolving past our organic bodies and §Y$ap_condan$§!"
  condan_comms.010.synths.response.no:0 "I have analysed your species, sadly it seems that your people have chosen a different, inferior, path.\n\nIt was a waste of effort, but I can still work with it.  Once you repair the planet, I can help you on a better path."
  condan_comms.010.synths.response.nopath:0 "I have analysed your species, the first step is the people must choose to evolve.  While I am trapped in this planet I can offer only words of encouragement, once repaired I will show you how to ascend as the §Y$ap_condan$§!"
- condan_comms.010.synths.response.synthgivetech:0 "You are on the path, I will liaise with your scientists about what technologies you will need."
 
  condan_comms.010.bye:0 "Exit"
 
@@ -129,7 +128,6 @@ l_english:
  condan_comms.030.synths.response.no:0 "$condan_comms.010.synths.response.no$\n\nI am disappointed in you."
  condan_comms.030.synths.response.nopath:0 "I have analysed your species, the first step is your people must choose to evolve.  You must choose §Y$ap_synthetic_evolution$§!, I can assist by organising a drive towards unity and self-improvement.  You will need to exert some $r_influence$ on your people and the program will need funding with $r_energy$."
  condan_comms.030.synths.response.nopath.onlyonce:0 "I have done all I can, you must choose §Y$ap_synthetic_evolution$§!"
- condan_comms.030.synths.response.synthgivetech:0 "You are on the path, I will liaise with your scientists about what technologies you will need."
  condan_comms.030.synths.response.needtradition:0 "You are very close to being able to ascend.  I can assist you in reaching the final step by organising a drive towards unity and self-improvement.  You will need to exert some $r_influence$ on your people and the program will need funding with $r_energy$."
  condan_comms.030.synths.response.needtradition.onlyonce:0 "I have done all I can, you must choose §Y$tr_synthetics_synthetic_age$§!"
  condan_comms.030.synths.response.dotheproject:0 "What are you waiting for?  Ascension is within your grasp.  Complete the §Y$SYNTHETIC_EVOLUTION_PROJECT$§! project!"
@@ -302,4 +300,4 @@ l_english:
 
  condan_comms.160.title:0 "$NAME_CONDAN$"
  condan_comms.160.desc:0 "§I[event_target:condan_target_moon.GetName]§! has been destroyed beyond any hope of repair.  However, within the wreckage of the planet my scans have located a still intact deposit of §I$sr_living_metal$§!.\n\nI am making its location available"
-
+ condan_comms.030.advice.ambition.response:0 "TODO"

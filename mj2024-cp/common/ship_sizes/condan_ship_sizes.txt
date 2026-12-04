@@ -11,7 +11,7 @@ condan_small_ship_ai = {
         ship_evasion_add = 25
     }
     max_hitpoints = 800
-    size_multiplier = 10
+    size_multiplier = @destroyer_size_multiplier
     map_counter_icon = ship_counter_8
     icon = ship_size_military_2
     fleet_slot_size = 2
@@ -62,7 +62,7 @@ condan_large_ship_ai = {
         ship_evasion_add = 10
     }
     max_hitpoints = 2000
-    size_multiplier = 40
+    size_multiplier = @battleship_size_multiplier
     map_counter_icon = ship_counter_32
     icon = ship_size_military_8
     fleet_slot_size = 4
@@ -117,11 +117,11 @@ condan_ai_juggernaught = {
         ship_weapon_range_mult = 0.20
     }
     max_hitpoints = 50000
-    combat_size_multiplier = 50
-    size_multiplier = 80
+    combat_size_multiplier = 100
+    size_multiplier = 100
     map_counter_icon = ship_counter_64
     icon = ship_size_military_16
-    fleet_slot_size = 8
+    fleet_slot_size = 32
     section_slots = { "mid" = { locator = "part1" } }
     num_target_locators = 0
     is_space_station = no
@@ -143,61 +143,46 @@ condan_ai_juggernaught = {
     }
 
     potential_construction = {
-        OR = {
-            AND = {
-                is_scope_type = starbase
-                NOT = {
-                    has_starbase_size = juggernaut
-                }
-            }
-            AND = {
-                is_scope_type = megastructure
-                OR = {
-                    is_megastructure_type = mega_shipyard_3
-                    is_megastructure_type = mega_shipyard_restored
-                }
-            }
-        }
+        juggernaut_potential_construction = yes
     }
 
+    # mirrors vanilla juggernaut_possible_construction, plus condan automated worlds standing in for capital yards
     possible_construction = {
-        custom_tooltip = {
-            fail_text = starbase_citadel_trigger
+        if = {
+            limit = {
+                is_scope_type = megastructure
+            }
             OR = {
-                AND = {
-                    is_scope_type = megastructure
-                    OR = {
-                        is_megastructure_type = mega_shipyard_3
-                        is_megastructure_type = mega_shipyard_restored
-                    }
-                }
-                AND = {
-                    is_scope_type = starbase
-                    has_starbase_size >= starbase_citadel
-                }
+                is_megastructure_type = mega_shipyard_3
+                is_megastructure_type = mega_shipyard_restored
             }
         }
-        custom_tooltip = {
-            fail_text = condan_starbase_colossal_yards_trigger
-            OR = {
-                AND = {
-                    is_scope_type = megastructure
-                    OR = {
-                        is_megastructure_type = mega_shipyard_3
-                        is_megastructure_type = mega_shipyard_restored
-                    }
-                }
-                AND = {
-                    is_scope_type = starbase
-                    OR = {
-                        has_starbase_building = colossus_yards
-                        solar_system = {
-                            any_system_planet = {
-                                is_planet_class = pc_machine
-                                OR = {
-                                    has_carrier_flag = condan_automated_factory
-                                    has_carrier_flag = condan_planet
-                                }
+        else_if = {
+            limit = {
+                is_arkship_starbase = yes
+            }
+            custom_tooltip = {
+                fail_text = arkship_capital_shipyard_trigger
+                has_starbase_module = arkship_capital_shipyard
+            }
+        }
+        else = {
+            custom_tooltip = {
+                fail_text = starbase_citadel_trigger
+                is_scope_type = starbase
+                has_starbase_size >= starbase_citadel
+            }
+            custom_tooltip = {
+                fail_text = condan_starbase_colossal_yards_trigger
+                is_scope_type = starbase
+                OR = {
+                    has_starbase_building = capital_yards
+                    solar_system = {
+                        any_system_planet = {
+                            is_planet_class = pc_machine
+                            OR = {
+                                has_carrier_flag = condan_automated_factory
+                                has_carrier_flag = condan_planet
                             }
                         }
                     }
@@ -209,15 +194,15 @@ condan_ai_juggernaught = {
     resources = {
         category = ships
         cost = {
-            alloys = 15000
+            alloys = 20000
             sr_living_metal = 10
-            exotic_gases = 15
-            rare_crystals = 15
+            exotic_gases = 20
+            rare_crystals = 25
             volatile_motes = 15
         }
         upkeep = {
-            energy = @battleship_upkeep_energy
-            alloys = @battleship_upkeep_alloys
+            energy = @juggernaut_upkeep_energy
+            alloys = @juggernaut_upkeep_alloys
         }
         logistics = {
             trade = @battleship_logistic_upkeep_trade

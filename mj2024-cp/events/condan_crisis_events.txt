@@ -696,7 +696,7 @@ carrier_event = {
         set_crisis_stage_1 = yes
 
         condan_set_ai_crisis_targets = yes
-        condan_setup_continency_planet = { NAME = NAME_Sterilization_Hub_1 }
+        condan_setup_continency_planet = { NAME = NAME_Sterilization_Hub_1 HUB = 1 }
         carrier_event = { id = condan_events.201 }
         random_country = { observer_event = { id = observer.45 } }
         every_country = {
@@ -755,7 +755,7 @@ carrier_event = {
 
     immediate = {
         condan_set_ai_crisis_targets = yes
-        condan_setup_continency_planet = { NAME = NAME_Sterilization_Hub_2 }
+        condan_setup_continency_planet = { NAME = NAME_Sterilization_Hub_2 HUB = 2 }
         carrier_event = { id = condan_events.201 }
         random_country = { observer_event = { id = observer.46 } }
         every_country = {
@@ -790,7 +790,7 @@ carrier_event = {
 
     immediate = {
         condan_set_ai_crisis_targets = yes
-        condan_setup_continency_planet = { NAME = NAME_Sterilization_Hub_3 }
+        condan_setup_continency_planet = { NAME = NAME_Sterilization_Hub_3 HUB = 3 }
         carrier_event = { id = condan_events.201 }
         random_playable_country = { observer_event = { id = observer.47 } }
         every_country = {
@@ -825,7 +825,7 @@ carrier_event = {
 
     immediate = {
         condan_set_ai_crisis_targets = yes
-        condan_setup_continency_planet = { NAME = NAME_Sterilization_Hub_4 }
+        condan_setup_continency_planet = { NAME = NAME_Sterilization_Hub_4 HUB = 4 }
         carrier_event = { id = condan_events.201 }
         random_country = { observer_event = { id = observer.48 } }
 
@@ -909,14 +909,15 @@ country_event = {
                 add_deposit = d_living_metal_deposit
                 add_deposit = d_minerals_10
                 add_deposit = d_alloys_5
-            }
-            solar_system = {
-                random_system_ambient_object = {
-                    limit = { has_ambient_object_flag = contingency_system_effect }
-                    destroy_ambient_object = this
+                solar_system = {
+                    random_system_ambient_object = {
+                        limit = { has_ambient_object_flag = contingency_system_effect }
+                        destroy_ambient_object = this
+                    }
                 }
             }
             clear_global_event_target = condan_planet
+            clear_global_event_target = condan_colony
         }
 
         if = {
@@ -1140,9 +1141,12 @@ country_event = {
                     is_same_value = event_target:community_war_leader
                 }
             }
-            join_war_on_side = {
-                war = event_target:crisis_war
-                side = event_target:community_war_leader
+            if = {
+                limit = { NOT = { is_at_war_with = event_target:crisis_country } }
+                join_war_on_side = {
+                    war = event_target:crisis_war
+                    side = event_target:community_war_leader
+                }
             }
         }
 
@@ -1152,9 +1156,12 @@ country_event = {
                 has_established_contact = event_target:crisis_country
                 NOT = { any_war = { is_same_value = event_target:crisis_war } }
             }
-            join_war_on_side = {
-                war = event_target:crisis_war
-                side = event_target:community_war_leader
+            if = {
+                limit = { NOT = { is_at_war_with = event_target:crisis_country } }
+                join_war_on_side = {
+                    war = event_target:crisis_war
+                    side = event_target:community_war_leader
+                }
             }
         }
     }

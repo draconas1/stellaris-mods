@@ -51,3 +51,27 @@ building_condan_automated_capital = {
         planet_storm_devastation_mult = -0.5
     }
 }
+
+# Does nothing, only exists to fill the slots of automated worlds
+building_condan_slot_filler = {
+    can_build = no
+    can_demolish = no
+    can_be_ruined = no
+    can_be_disabled = no
+    position_priority = 999
+
+    icon = building_league_offices
+
+    category = government
+
+    building_sets = {
+        government
+    }
+
+    potential = {
+        is_planet_class = pc_machine
+        has_carrier_flag = condan_automated_factory
+        exists = owner
+        owner = { condan_may_own_automated_world = yes }
+    }
+}

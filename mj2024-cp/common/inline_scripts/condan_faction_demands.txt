@@ -1,0 +1,81 @@
+# Contingency Core 1A6F additions to the overridden vanilla factions
+
+demand = {
+	title = "FACTION_CONDAN_LEADER_PASS"
+	unfulfilled_title = "FACTION_CONDAN_LEADER"
+	desc = "FACTION_CONDAN_LEADER_DESC"
+
+	unfulfilled_effect = -5
+	fulfilled_effect = 0.001
+
+	potential = {
+		has_global_flag = condan_in_play
+		exists = owner
+		owner = { is_condan_empire = yes }
+	}
+
+	trigger = {
+		NOT = {
+			owner = {
+				any_owned_leader = {
+					is_councilor = no
+					is_ruler = no
+					has_leader_flag = condan
+				}
+			}
+		}
+	}
+}
+
+demand = {
+	title = "FACTION_CONDAN_COUNCILOR_PASS"
+	unfulfilled_title = "FACTION_CONDAN_COUNCILOR"
+	desc = "FACTION_CONDAN_COUNCILOR_DESC"
+
+	unfulfilled_effect = -10
+	fulfilled_effect = 0.001
+
+	potential = {
+		has_global_flag = condan_in_play
+		exists = owner
+		owner = { is_condan_empire = yes }
+	}
+
+	trigger = {
+		NOT = {
+			owner = {
+				any_owned_leader = {
+					is_councilor = yes
+					is_ruler = no
+					has_leader_flag = condan
+				}
+			}
+		}
+	}
+}
+
+demand = {
+	title = "FACTION_CONDAN_RULER_PASS"
+	unfulfilled_title = "FACTION_CONDAN_RULER"
+	desc = "FACTION_CONDAN_RULER_DESC"
+
+	unfulfilled_effect = -20
+	fulfilled_effect = 0.001
+
+	potential = {
+		has_global_flag = condan_in_play
+		exists = owner
+		owner = { is_condan_empire = yes }
+	}
+
+	trigger = {
+		NOT = {
+			owner = {
+				any_owned_leader = {
+					is_ruler = yes
+					has_leader_flag = condan
+				}
+			}
+		}
+	}
+}

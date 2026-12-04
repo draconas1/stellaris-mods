@@ -1,4 +1,5 @@
 condan_chain = {
+    situation_log_category = ambitions
     picture = GFX_evt_exploding_planet
     icon = "gfx/interface/icons/situation_log/situation_log_main_quest.dds"
     counter = {
@@ -7,6 +8,7 @@ condan_chain = {
 }
 
 condan_location_chain = {
+    situation_log_category = developments
     picture = GFX_evt_star_pulsar
     icon = "gfx/interface/icons/situation_log/situation_log_main_quest.dds"
 }
