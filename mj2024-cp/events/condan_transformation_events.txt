@@ -3,6 +3,12 @@ namespace = condan_transform
 
 # convert empire to terminator
 # chooser event
+# Routing: is_machine_empire is only has_authority = auth_machine_intelligence (gestalt).
+#   - Machine Intelligence                        -> .200 (pops are already machines; just swap civics)
+#   - Individual machines (machine species, is_gestalt = no, i.e. Synthetic Dawn style empires)
+#     do NOT count as machine empires, so they go down .100 with everyone organic, and get its
+#     pop ethic fix, species swap and council rebuild. Their situation is
+#     condan_individual_machines_evolution_situation, which ends in condan_synth.2 -> here.
 country_event = {
     id = condan_transform.030
     is_triggered_only = yes
@@ -249,6 +255,7 @@ country_event = {
 }
 
 # machine to terminator.  Well that was a lot less faff!
+# MI path only (auth_machine_intelligence). Individual machines do NOT come through here, see .030.
 country_event = {
     id = condan_transform.200
     is_triggered_only = yes
@@ -271,6 +278,8 @@ country_event = {
             every_owned_pop_group = {
                 limit = { NOT = { is_same_species = event_target:target_species } }
                 change_species = event_target:target_species
+                # same fix as .100: change_species keeps the old ethic. Cheap, and no-op for existing gestalt pops
+                pop_change_ethic = { ethic = ethic_gestalt_consciousness }
             }
         }
 

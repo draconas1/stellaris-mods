@@ -8,6 +8,7 @@ ap_condan = {
             has_ascension_perk = ap_defender_of_the_galaxy # not covered by has_ambition
             is_nomadic = yes
             has_ascension_perk = ap_condan
+            has_psionic_ascension = yes # Psionic Ascension is blocked if ap_condan is taken (see z_00_ascension_paths_override.txt), and vice versa
             has_origin = origin_slavers # No crisis for MSI
             has_origin = origin_endbringers # No additional crisis for Endbringers
             has_country_flag = player_crisis_chosen

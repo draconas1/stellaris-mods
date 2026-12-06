@@ -1486,27 +1486,15 @@ country_event = {
     immediate = {
         set_variable = { which = no_war_councillor_cost value = 100 }
         if = {
-            limit = { event_target:condan_war_target = { has_crisis_level = crisis_level_3}}
+            limit = { event_target:condan_war_target = { condan_rival_crisis_level_3 = yes }}
             change_variable = { which = no_war_councillor_cost value = 100 }
         }
         if = {
-            limit = { event_target:condan_war_target = { has_crisis_level = crisis_level_4}}
+            limit = { event_target:condan_war_target = { condan_rival_crisis_level_4 = yes }}
             change_variable = { which = no_war_councillor_cost value = 100 }
         }
         if = {
-            limit = { event_target:condan_war_target = { has_crisis_level = crisis_level_5}}
-            change_variable = { which = no_war_councillor_cost value = 100 }
-        }
-        if = {
-            limit = { event_target:condan_war_target = { has_crisis_level = crisis_cosmogenesis_level_3}}
-            change_variable = { which = no_war_councillor_cost value = 100 }
-        }
-        if = {
-            limit = { event_target:condan_war_target = { has_crisis_level = crisis_cosmogenesis_level_4}}
-            change_variable = { which = no_war_councillor_cost value = 100 }
-        }
-        if = {
-            limit = { event_target:condan_war_target = { has_crisis_level = crisis_cosmogenesis_level_5}}
+            limit = { event_target:condan_war_target = { condan_rival_crisis_level_5 = yes }}
             change_variable = { which = no_war_councillor_cost value = 100 }
         }
     }

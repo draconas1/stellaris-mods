@@ -17,6 +17,8 @@ condan_trigger = {
     condan_allowed_hard_requirements = yes
     # just doesn't work for hives
     is_hive_empire = no
+    # the path assumes owned planets, arkship empires don't fit
+    is_nomadic = no
 }
 
 #
@@ -120,12 +122,76 @@ condan_is_condan_powerful = {
     event_target:condan_country = { check_variable = { which = condan_power value > 100 } }
 }
 
+# Crisis levels of every rival crisis path, i.e. everything except crisis_condan_level_N
+# (that's Condan's own path, and the player on it is Condan's ally).
+# Families: Contingency (crisis_level_N), cosmogenesis, behemoth, defender, force_of_will, hyperthermia.
+# The mod must treat all of them as "this empire is a crisis", so use these instead of
+# listing has_crisis_level pairs by hand, or the next family gets missed again.
+# country
+condan_rival_crisis_level_1 = {
+    OR = {
+        has_crisis_level = crisis_level_1
+        has_crisis_level = crisis_cosmogenesis_level_1
+        has_crisis_level = crisis_behemoth_level_1
+        has_crisis_level = crisis_defender_level_1
+        has_crisis_level = crisis_force_of_will_level_1
+        has_crisis_level = crisis_hyperthermia_level_1
+    }
+}
+
+# country
+condan_rival_crisis_level_2 = {
+    OR = {
+        has_crisis_level = crisis_level_2
+        has_crisis_level = crisis_cosmogenesis_level_2
+        has_crisis_level = crisis_behemoth_level_2
+        has_crisis_level = crisis_defender_level_2
+        has_crisis_level = crisis_force_of_will_level_2
+        has_crisis_level = crisis_hyperthermia_level_2
+    }
+}
+
+# country
+condan_rival_crisis_level_3 = {
+    OR = {
+        has_crisis_level = crisis_level_3
+        has_crisis_level = crisis_cosmogenesis_level_3
+        has_crisis_level = crisis_behemoth_level_3
+        has_crisis_level = crisis_defender_level_3
+        has_crisis_level = crisis_force_of_will_level_3
+        has_crisis_level = crisis_hyperthermia_level_3
+    }
+}
+
+# country
+condan_rival_crisis_level_4 = {
+    OR = {
+        has_crisis_level = crisis_level_4
+        has_crisis_level = crisis_cosmogenesis_level_4
+        has_crisis_level = crisis_behemoth_level_4
+        has_crisis_level = crisis_defender_level_4
+        has_crisis_level = crisis_force_of_will_level_4
+        has_crisis_level = crisis_hyperthermia_level_4
+    }
+}
+
+# country
+condan_rival_crisis_level_5 = {
+    OR = {
+        has_crisis_level = crisis_level_5
+        has_crisis_level = crisis_cosmogenesis_level_5
+        has_crisis_level = crisis_behemoth_level_5
+        has_crisis_level = crisis_defender_level_5
+        has_crisis_level = crisis_force_of_will_level_5
+        has_crisis_level = crisis_hyperthermia_level_5
+    }
+}
+
 # country
 condan_is_condan_unhappy_full_check = {
     OR = {
         condan_is_condan_unhappy = yes
-        has_crisis_level = crisis_level_3
-        has_crisis_level = crisis_cosmogenesis_level_3
+        condan_rival_crisis_level_3 = yes
         AND = {
             end_game_years_passed > 0
             NOT = { has_ascension_perk = ap_condan }

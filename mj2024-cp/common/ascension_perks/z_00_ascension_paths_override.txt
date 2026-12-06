@@ -1,0 +1,290 @@
+# Name follows the repo convention (z_ + vanilla file name). "z_00_" still sorts before
+# all-ascension's "z_aap_", so that mod keeps primacy if someone runs both.
+# and if those people break the game by taking all the incompatible AP's, well its on them.
+
+# Last synced against vanilla: 4.6.1 (00_ascension_paths.txt)
+
+@ascension_path_base_weight = 500
+@ascension_path_synergy_weight = 2
+@ascension_path_anti_synergy_weight = 0.25
+@ascension_path_mindwardens_present = 0.3
+
+# This cares specifically about not being Condan, rather than just being a player crisis
+# Synthetic Ascension (Machine Intelligence or Individualistic Machine)
+ap_synthetic_age = {
+	potential = {
+		OR = {
+			is_machine_empire = yes
+			is_individual_machine = yes
+		}
+		NOR = {
+			has_ascension_perk = ap_engineered_evolution
+			has_ascension_perk = ap_the_flesh_is_weak 
+			has_ascension_perk = ap_organo_machine_interfacing
+			has_ascension_perk = ap_organo_machine_interfacing_assimilator
+			has_ascension_perk = ap_synthetic_evolution
+			has_ascension_perk = ap_mind_over_matter
+			has_ascension_perk = ap_synthetic_age
+			has_ascension_perk = ap_condan # CONDAN
+			has_origin = origin_shroudwalker_apprentice
+			has_origin = origin_endbringers
+		}
+		is_natural_design_empire = no
+		is_chosen_empire = no
+		is_entropy_drinkers_empire = no
+	}
+
+	possible = {
+		custom_tooltip = {
+			fail_text = "requires_ascension_perks_2"
+			OR = {
+				num_ascension_perks > 1
+				is_country_type = awakened_fallen_empire
+			}
+		}
+		custom_tooltip = {
+			fail_text = "requires_not_ap_organo_machine_interfacing"
+			NOT = { has_ascension_perk = ap_organo_machine_interfacing_assimilator }
+		}
+		if = {
+			limit = { has_shroud_dlc = yes }
+			custom_tooltip = {
+				fail_text = "requires_not_ap_interdimensional_processing"
+				has_psionic_ascension = no
+			}
+			NOT = { country_has_situation = { SITUATION = situation_shroud_forged } }
+		}
+		custom_tooltip = {
+			fail_text = "requires_free_tradition_tree"
+			num_tradition_categories < @max_tradition_trees
+		}
+	}
+
+	custom_tooltip = "synthetic_age_tooltip"
+
+	tradition_swap = {
+		inherit_name = yes
+		inherit_effects = no
+		inherit_icon = yes
+		trigger = {
+			has_machine_age_dlc = yes
+		}
+		custom_tooltip = "synthetic_age_tooltip_machine_age"
+		on_enabled = {
+			hidden_effect = {
+				country_event = { id = machine_age.4000 }
+			}
+		}
+
+		weight = {
+			factor = 1
+		}
+	}
+
+	ai_weight = {
+		factor = @ascension_path_base_weight
+		modifier = {
+			factor = @ascension_path_anti_synergy_weight
+			has_synthetic_age_anti_synergy = yes
+		}
+		modifier = {
+			factor = @ascension_path_mindwardens_present
+			any_country = {
+				has_origin = origin_mindwardens
+			}
+		}
+	}
+}
+
+# Psionic Ascension (Interdimensional Processing for synthetics, with the Shroud DLC)
+# Vanilla copy, only change: blocked if you have ap_condan
+ap_mind_over_matter = {
+	on_enabled = {
+		custom_tooltip = "mind_over_matter_tooltip"
+	}
+	possible = {
+		custom_tooltip = {
+			fail_text = "synthetic_empire_psionic_ascension"
+			NOT = { has_trait = trait_mechanical }
+		}
+		if = {
+			limit = {
+				OR = {
+					is_synthetic_empire = no
+					has_origin = origin_shroud_forged
+					is_chosen_empire = yes
+				}
+			}
+			custom_tooltip = {
+				fail_text = "requires_ascension_perks_2"
+				OR = {
+					num_ascension_perks > 1
+					is_country_type = awakened_fallen_empire
+				}
+			}
+		}
+		else_if = {
+			custom_tooltip = {
+				fail_text = "requires_ascension_perks_3"
+				OR = {
+					num_ascension_perks > 2
+					is_country_type = awakened_fallen_empire
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = "requires_not_ap_engineered_evolution"
+			NOT = { has_ascension_perk = ap_engineered_evolution }
+		}
+		custom_tooltip = {
+			fail_text = "requires_not_ap_the_flesh_is_weak"
+			NOT = { has_ascension_perk = ap_the_flesh_is_weak }
+		}
+		custom_tooltip = {
+			fail_text = "requires_not_ap_synthetic_evolution"
+			NOT = { has_ascension_perk = ap_synthetic_evolution }
+		}
+		custom_tooltip = {
+			fail_text = "requires_not_ap_synthetic_age"
+			NOT = { has_ascension_perk = ap_synthetic_age }
+		}
+		custom_tooltip = {
+			fail_text = "requires_not_ap_organo_machine_interfacing"
+			NOR = {
+				has_ascension_perk = ap_organo_machine_interfacing
+				has_ascension_perk = ap_organo_machine_interfacing_assimilator
+			}
+		}
+		custom_tooltip = {
+			fail_text = "requires_free_tradition_tree"
+			num_tradition_categories < @max_tradition_trees
+		}
+		if = {
+			limit = {
+				has_origin = origin_unplugged
+			}
+			custom_tooltip = {
+				fail_text = "requires_unplugged_decyberized"
+				has_country_flag = is_decyberized
+			}
+		}
+		if = {
+			limit = { has_origin = origin_shroud_forged }
+			if = {
+				limit = {
+					any_situation = {
+						is_situation_type = situation_shroud_forged
+					}
+				}
+				custom_tooltip = {
+					fail_text = "shroud_forged_situation_ongoing"
+					always = no
+				}
+			}
+			else = {
+				custom_tooltip = {
+					fail_text = "shroud_forged_liberation_acquired"
+					NOT = { has_country_flag = finish_shroud_forged_liberation_flag }
+				}
+			}
+		}
+	}
+
+	potential = {
+		NOR = {
+			has_country_flag = ratling_country
+			has_ascension_perk = ap_engineered_evolution
+			has_ascension_perk = ap_the_flesh_is_weak 
+			has_ascension_perk = ap_organo_machine_interfacing
+			has_ascension_perk = ap_organo_machine_interfacing_assimilator
+			has_ascension_perk = ap_synthetic_evolution
+			has_ascension_perk = ap_mind_over_matter
+			has_ascension_perk = ap_synthetic_age
+			has_ascension_perk = ap_condan # CONDAN
+			has_origin = origin_shroudwalker_apprentice
+			has_origin = origin_cybernetic_creed
+			has_origin = origin_synthetic_fertility
+			has_origin = origin_evolutionary_predators
+			has_origin = origin_wilderness
+			has_valid_civic = civic_augmentation_bazaars
+			has_origin = origin_mindwardens
+			has_origin = origin_endbringers
+		}
+		OR = {
+			has_shroud_dlc = yes # Shroud DLC allows gestalt/machines to become Psionic
+			AND = {
+				is_gestalt = no
+				is_mechanical_empire = no
+				OR = {
+					is_cyborg_empire = no
+					AND = {
+						has_origin = origin_unplugged
+						NOT = { has_country_flag = is_cyberized }
+					}
+				}
+				is_individual_machine = no
+			}
+		}
+		is_natural_design_empire = no
+		if = {
+			limit = { has_origin = origin_shroud_forged }
+			NOT = { has_country_flag = finish_shroud_forged_control_flag }
+		}
+	}
+
+	tradition_swap = {
+		name = ap_interdimensional_processing
+		inherit_name = no
+		inherit_icon = no
+		inherit_effects = yes
+		trigger = {
+			has_shroud_dlc = yes
+			is_synthetic_empire = yes
+		}
+		weight = { factor = 1 }
+	}
+
+	ai_weight = {
+		factor = @ascension_path_base_weight
+		modifier = {
+			factor = @ascension_path_synergy_weight
+			is_spiritualist = yes
+		}
+		modifier = {
+			factor = @ascension_path_synergy_weight
+			OR = {
+				has_mind_over_matter_synergy = yes
+				any_country = {
+					has_origin = origin_mindwardens
+					NOT = { is_same_value = prev }
+				}
+			}
+		}
+		modifier = {
+			factor = @ascension_path_synergy_weight
+			# We want more psionic AIs when someone's playing Mindwardens, so you should ascend if at least you're not materialist
+			is_materialist = no
+			any_country = {
+				has_origin = origin_mindwardens
+			}
+		}
+		modifier = {
+			factor = @ascension_path_anti_synergy_weight
+			has_mind_over_matter_anti_synergy = yes
+		}
+		modifier = {
+			factor = value:psionic_offices_mind_over_matter_mult
+			any_owned_planet = {
+				exists = branch_office_owner
+				has_holding = {
+					holding = building_psionic_offices
+					owner = branch_office_owner
+				}
+			}
+		}
+		modifier = {
+			factor = 0
+			has_origin = origin_mindwardens
+		}
+	}
+}

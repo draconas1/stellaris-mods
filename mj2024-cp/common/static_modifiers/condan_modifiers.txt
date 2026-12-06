@@ -85,7 +85,7 @@ condan_uprising_power_buff_10 = { country_naval_cap_mult = 2 }
 condan_uprising_power_buff_11 = { country_naval_cap_mult = 2.1 }
 condan_uprising_power_buff_12 = { country_naval_cap_mult = 2.2 }
 condan_uprising_power_buff_13 = { country_naval_cap_mult = 2.3 }
-condan_uprising_power_buff_14 = { country_naval_cap_mult = 2.3 }
+condan_uprising_power_buff_14 = { country_naval_cap_mult = 2.4 }
 condan_uprising_power_buff_15 = { country_naval_cap_mult = 2.5 }
 condan_uprising_power_buff_16 = { country_naval_cap_mult = 2.6 }
 condan_uprising_power_buff_17 = { country_naval_cap_mult = 2.7 }

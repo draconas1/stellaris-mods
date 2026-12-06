@@ -191,6 +191,7 @@ condan_synth_evolution_situation = {
     picture = GFX_evt_synth_situation
     complete_icon_frame = GFX_situation_outcome_frame_green
     complete_icon = GFX_situation_outcome_ascension
+    situation_log_category = urgent_matters # as vanilla situation_digitization (4.6)
 
     abort_trigger = {
         OR = {
@@ -444,6 +445,7 @@ condan_machine_transformation_situation = {
     picture = GFX_evt_machine_sapience
     complete_icon_frame = GFX_situation_outcome_frame_green
     complete_icon = GFX_situation_outcome_ascension
+    situation_log_category = urgent_matters # as vanilla situation_transformation (4.6)
 
     abort_trigger = {
         OR = {
@@ -543,6 +545,9 @@ condan_machine_transformation_situation = {
             machine_age.4210 # Stage 2 story event
             machine_age.4230 # Stage 2 story event
             machine_age.4240 # Stage 2 story event
+            # Needs situation_progress >= 850, so the stage 4 on_first_enter (progress 750) can't
+            # fire it. Must be polled monthly, as vanilla does.
+            machine_age.4490 # Stage 4 story event
         }
     }
     monthly_progress = { #On average, the situation should take about 7 years to complete
@@ -660,6 +665,7 @@ condan_individual_machines_evolution_situation = {
     picture = GFX_evt_synth_situation
     complete_icon_frame = GFX_situation_outcome_frame_green
     complete_icon = GFX_situation_outcome_ascension
+    situation_log_category = urgent_matters # as vanilla situation_digitization (4.6)
 
     abort_trigger = {
         OR = {

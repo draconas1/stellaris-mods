@@ -1099,6 +1099,18 @@ condan_terminator_shared_setup = {
 
 # country scope
 condan_create_ai_fleet = {
+    # Spawn at the capital (the rebellion core, which isn't necessarily condan_planet),
+    # or condan_fleet_home if the caller already saved one.
+    if = {
+        limit = { NOT = { exists = event_target:condan_fleet_home } }
+        if = {
+            limit = { exists = capital_scope }
+            capital_scope = { save_event_target_as = condan_fleet_home }
+        }
+        else = {
+            event_target:condan_planet = { save_event_target_as = condan_fleet_home }
+        }
+    }
     create_fleet = {
         effect = {
             set_owner = PREV
@@ -1119,7 +1131,7 @@ condan_create_ai_fleet = {
                 }
             }
             set_location = {
-                target = event_target:condan_planet
+                target = event_target:condan_fleet_home
                 distance = 45
                 angle = random
             }

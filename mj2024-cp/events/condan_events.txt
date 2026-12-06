@@ -348,8 +348,9 @@ carrier_event = {
         if = {
             limit = {
                 has_modifier = condan_leader_trapped
-                owner = { # final sanity check to stop hive empires getting condan
+                owner = { # final sanity check to stop hive and nomad empires getting condan
                     is_hive_empire = no
+                    is_nomadic = no
                     is_ai = no
                 }
             }
@@ -723,11 +724,11 @@ country_event = {
                 }
                 modifier = {
                     factor = 10
-                    has_crisis_level = crisis_level_4
+                    condan_rival_crisis_level_4 = yes
                 }
                 modifier = {
                     factor = 0
-                    has_crisis_level = crisis_level_5 # gets its own special pulse.
+                    condan_rival_crisis_level_5 = yes # gets its own special pulse (condan_events.121).
                 }
                 # we may not own condans planet anymore
                 condan_choose_rebellion_home_planet = yes
@@ -757,7 +758,11 @@ country_event = {
 }
 
 
-# condan is not unhappy, but the contingency is back, and you are not a terminator
+# The Contingency has awakened (ai_invasion_happened) and either Condan fired it or the crisis has started.
+# If you are on Condan's crisis path at level 2+, you are the contingency, so it goes to the comms.110
+# conversation and stays friendly, whatever its happiness. Anyone else (including a happy Condan owner
+# who has not reached level 2) rebels and joins the Contingency. There is no terminator check.
+# fire_only_once.
 country_event = {
     id = condan_events.043
     hide_window = yes
@@ -775,13 +780,13 @@ country_event = {
             has_global_flag = crisis_stage_1
         }
         # don't trigger contingency if we ourselves are the contingency
-        NOT = { event_target:condan_count = { has_country_flag = condan_triggered_contingency }}
+        NOT = { event_target:condan_country = { has_country_flag = condan_triggered_contingency }}
     }
 
     immediate = {
         if = {
             limit = {
-                condan_is_condan_unhappy = no # condan must like you
+                # Level 2 overrides unhappiness: Condan is your leader by then, so rebelling makes no sense.
                 has_crisis_level = crisis_condan_level_2
             }
             country_event = { id = condan_comms.110 }
@@ -795,7 +800,10 @@ country_event = {
 }
 
 
-# trigger event, allows us to put a flag to abort the rebellion after its random timer has started.
+# Fired by condan_events.042 when the rebellion roll wins, after a 10-260 day delay.
+# While condan_get_through_crisis_1_timer (set by condan_crisis.001) is above 0, each win only
+# decrements it and nothing else happens. At 0 (or if never set) it fires condan_comms.021 after a
+# further 10-260 days. The timer counts winning rolls, not years.
 country_event = {
     id = condan_events.044
     is_triggered_only = yes
@@ -1118,7 +1126,7 @@ carrier_event = {
             set_variable = { which = condan_reach value = value:condan_reach_value }
 
             log = "Condan Rebellion home system [event_target:condan_rebellion_core.GetName]  Max Reach : [this.condan_reach] hyperjumps."
-            # if condans power was < 5 it only gets its home system (already tagged)
+            # reach = floor(power / 10), so below 10 power it only gets its home system (already tagged)
             if = {
                 limit = { check_variable = { which = condan_reach value >= 1 } }
 
@@ -1177,8 +1185,8 @@ carrier_event = {
         # and the defender doesn't exist, because you can't go to war with yourself
 
         # so what i do is create a temporary planet in the system and create the condan country there
-        # then at the end I force transfer back to the main planet
-        # and delete the temp planet.
+        # syndaw.1022 then flips the rebellion core planet (event_target:condan_rebellion_core) to the new country
+        # as its capital, and the temp planet is deleted at the end. There is no explicit transfer here.
         solar_system = {
             spawn_planet = {
                 class = pc_machine
@@ -1201,7 +1209,7 @@ carrier_event = {
             event_target:current_uprising = {
                 # The fleet strength of the uprising is based on naval capacity, as I realised when I added the uprising_ai_buff BEFORE calling 1022
                 # and the fleets that got produced were immense
-                # Now for every 10 power, condan gets 25% more fleet power
+                # Now for every 15 power, condan gets +10% naval capacity (condan_navy_value = power/15 - 1, one buff step per point)
                 # However, dynamic modifiers are not /reliably/ evaluated immiediately, so have no effect
                 # static modifiers are, or at least, regulally produce increases in generated fleets
                 # but static modifiers are well, static.  And modifiers are stored in a map/set structure, so you can only have 1 with the same key. (as of 3.something when this broke starborn)
@@ -1253,7 +1261,7 @@ carrier_event = {
             }
         }
 
-        # force set condan back to its correct planet and give it a fleet if it still owns its home
+        # governor (082), opening armies + fleet at the new capital (081), then extra fleets
         event_target:condan_country = {
             country_event = { id = condan_events.082 }
             country_event = { id = condan_events.081 }
@@ -1274,12 +1282,8 @@ carrier_event = {
                         pop_amount < 2000
                     }
                 }
-                colony = {
-                    generate_start_buildings_and_districts = yes
-                    generate_start_pops = yes
-                    colony_event = { id = game_start.20 } # advanced colony home planet blockers
-                }
-
+                # Districts first: generate_start_buildings_and_districts places zones (nexus etc.) into
+                # existing districts, and logs add_zone errors in 4.6 if the nexus districts aren't there yet.
                 add_district_and_planet_size_if_needed_effect = { district = district_nexus }
                 add_district_and_planet_size_if_needed_effect = { district = district_nexus }
                 add_district_and_planet_size_if_needed_effect = { district = district_generator }
@@ -1292,6 +1296,12 @@ carrier_event = {
                 while = {
                     count = 5
                     add_district_if_possible_effect = { district = district_nexus }
+                }
+
+                colony = {
+                    generate_start_buildings_and_districts = yes
+                    generate_start_pops = yes
+                    colony_event = { id = game_start.20 } # advanced colony home planet blockers
                 }
                 add_building = building_foundry_1
 
@@ -1352,7 +1362,7 @@ carrier_event = {
                         NOT = { has_global_flag = ai_invasion_defeated}
 
                         # The event chain has started but the first machine world has not spawned.
-                        any_country = { is_country_type = ai_empire }
+                        NOT = { any_country = { is_country_type = ai_empire } }
                     }
                     # we need to pause, then integrate
                     # crisis.2005 executes  crisis.2025 1450 +- 10 days after starting.
@@ -1380,17 +1390,15 @@ country_event = {
     trigger = {
         has_global_flag = condan_in_play
         has_country_flag = condan_full_at_war
-        exists = event_target:condan_planet
-        event_target:condan_planet = {
-            exists = owner
-            owner = { is_same_value = ROOT }
-        }
+        # The rebellion core isn't necessarily condan_planet, but syndaw.1022 makes it the capital
+        exists = capital_scope
     }
 
     immediate = {
+        capital_scope = { save_event_target_as = condan_fleet_home }
         condan_create_ai_fleet = yes
         # create offensive armies
-        event_target:condan_planet = {
+        event_target:condan_fleet_home = {
             while = {
                 count = 5
                 create_army = {
@@ -1402,7 +1410,7 @@ country_event = {
         }
 
         # create defensive armies
-        event_target:condan_planet = {
+        event_target:condan_fleet_home = {
             while = {
                 count = 5
                 create_army = {
@@ -1421,7 +1429,7 @@ country_event = {
             }
         }
         every_owned_planet = {
-            limit = { NOT = { is_same_value = event_target:condan_planet }}
+            limit = { NOT = { is_same_value = event_target:condan_fleet_home }}
             while = {
                 count = 1
                 create_army = {
@@ -1683,10 +1691,7 @@ country_event = {
     trigger = {
         has_global_flag = condan_in_play
         has_country_flag = condan_owner
-        OR = {
-            has_crisis_level = crisis_level_1
-            has_crisis_level = crisis_cosmogenesis_level_1
-        }
+        condan_rival_crisis_level_1 = yes
         NOR = {
             has_country_flag = condan_war
             has_country_flag = condan_warned_about_crisis
@@ -1709,10 +1714,7 @@ country_event = {
     trigger = {
         has_global_flag = condan_in_play
         has_country_flag = condan_owner
-        OR = {
-            has_crisis_level = crisis_level_5
-            has_crisis_level = crisis_cosmogenesis_level_5
-        }
+        condan_rival_crisis_level_5 = yes
         NOT = { has_country_flag = condan_war}
     }
     immediate = {
@@ -2472,10 +2474,7 @@ country_event = {
         has_global_flag = condan_in_play
         is_condan_empire = yes
         any_country = {
-            OR = {
-                has_crisis_level = crisis_cosmogenesis_level_2
-                has_crisis_level = crisis_level_2
-            }
+            condan_rival_crisis_level_2 = yes
             NOT = { has_country_flag = condan_declared_war_recently }
             # check we are not at war with them already
             NOT = { any_war = { any_war_participant = { is_condan_empire = yes } } }
@@ -2500,10 +2499,7 @@ country_event = {
 
         any_country = {
             is_condan_empire = no
-            OR = {
-                has_crisis_level = crisis_cosmogenesis_level_2
-                has_crisis_level = crisis_level_2
-            }
+            condan_rival_crisis_level_2 = yes
 
             # check we are not at war with them already
             NOT = { any_war = { is_war_participant = { who = ROOT } } }
@@ -2513,10 +2509,7 @@ country_event = {
     immediate = {
         random_country = {
             limit = {
-                OR = {
-                    has_crisis_level = crisis_cosmogenesis_level_2
-                    has_crisis_level = crisis_level_2
-                }
+                condan_rival_crisis_level_2 = yes
                 NOT = { any_war = { is_war_participant = { who = ROOT } } }
             }
             save_event_target_as = condan_war_target
@@ -2536,10 +2529,7 @@ country_event = {
         has_global_flag = condan_in_play
         is_condan_empire = yes
         any_country = {
-            OR = {
-                has_crisis_level = crisis_cosmogenesis_level_5
-                has_crisis_level = crisis_level_5
-            }
+            condan_rival_crisis_level_5 = yes
             # check we are not at war with them already
             NOT = { any_war = { is_war_participant = { who = ROOT } } }
         }
@@ -2548,10 +2538,7 @@ country_event = {
     immediate = {
         random_country = {
             limit = {
-                OR = {
-                    has_crisis_level = crisis_cosmogenesis_level_5
-                    has_crisis_level = crisis_level_5
-                }
+                condan_rival_crisis_level_5 = yes
                 NOT = { any_war = { is_war_participant = { who = ROOT } } }
             }
             save_event_target_as = condan_war_target

@@ -52,7 +52,9 @@ country_event = { # Taking the AP - Start level 1
     }
 
     immediate = {
-        # will no longer rebel using the standard late game rebellion trigger - you get 25 years to sort your shit out
+        # Delays the standard late game rebellion (condan_events.042). This is NOT 25 years: condan_events.044
+        # decrements it once each time the 042 roll picks "rebel", so it takes 25 successful rolls.
+        # It only delays 042/044; condan_events.043 (the contingency awakening) ignores it.
         event_target:condan_country = {
             set_variable = { which = condan_get_through_crisis_1_timer value = 25 }
         }
@@ -70,6 +72,11 @@ country_event = { # Taking the AP - Start level 1
         }
     }
 
+    # Three situations, one per empire type:
+    #   regular (organic, synthetic)  -> condan_synth_evolution_situation          -> transform.100
+    #   Machine Intelligence          -> condan_machine_transformation_situation   -> transform.200
+    #   individual machines (non-gestalt machine species) -> condan_individual_machines_evolution_situation
+    #                                    -> transform.100 (NOT .200: they are not is_machine_empire)
     option = {
         name = condan_crisis.001.a.machine
         trigger = {

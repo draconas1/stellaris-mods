@@ -714,6 +714,10 @@ situation_event = { # Stage 3 - Start event - Nodes
     immediate = {
         set_situation_flag = situation_transformation_pause
         owner = {
+            # Vanilla sets this in machine_age.4400 (which this path skips). machine_age.4490, fired
+            # by the situation, needs one of the transformation_* tradition flags for its text and
+            # reward options. Modularity matches the tradition condan_terminator_shared_setup adds.
+            set_country_flag = transformation_modularity
             set_variable = { which = condan_growth_node_bonus value = 1 }
             set_variable = { which = condan_regulatory_node_bonus value = 1 }
             set_variable = { which = condan_cognitive_node_bonus value = 1 }
