@@ -21,6 +21,7 @@ Runs under `nono` (see `start-claude.sh`). Read-only access outside the repo:
 | `~/.local/share/Paradox Interactive/Stellaris/logs` | game logs; `script_documentation/` is regenerated each game run |
 | `~/.local/share/Steam/steamapps/common/Stellaris` | vanilla game files |
 | `~/.local/share/Steam/steamapps/workshop/content/281990` | workshop mods |
+| `~/dev/stellaris/stellaris-common` | git repo of the most important game files (common and events) tracking vanilla changes |
 
 Notable workshop mods (read for reference and inspiration, never edit):
 - `865040033/` — **Guilli's Planet Modifiers (GPM)**; several mods here depend on it.
